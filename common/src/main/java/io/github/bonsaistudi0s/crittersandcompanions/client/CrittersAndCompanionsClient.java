@@ -1,46 +1,21 @@
 package io.github.bonsaistudi0s.crittersandcompanions.client;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.item.ItemPropertyFunction;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
-
-import java.util.HashMap;
-
+import dev.architectury.registry.client.gui.MenuScreenRegistry;
 import dev.architectury.registry.client.level.entity.EntityModelLayerRegistry;
 import dev.architectury.registry.client.level.entity.EntityRendererRegistry;
-import dev.architectury.registry.menu.MenuRegistry;
 import io.github.bonsaistudi0s.crittersandcompanions.client.gui.RolyPolyScreen;
 import io.github.bonsaistudi0s.crittersandcompanions.client.model.BubbleModel;
 import io.github.bonsaistudi0s.crittersandcompanions.client.model.GrapplingHookModel;
 import io.github.bonsaistudi0s.crittersandcompanions.client.renderer.BubbleLayer;
 import io.github.bonsaistudi0s.crittersandcompanions.client.renderer.GrapplingHookRenderer;
 import io.github.bonsaistudi0s.crittersandcompanions.client.renderer.geo.entity.*;
-import io.github.bonsaistudi0s.crittersandcompanions.common.mixin.ItemPropertiesAccessor;
 import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACEntities;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACItems;
 import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACMenuTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
-@Environment(EnvType.CLIENT)
 public class CrittersAndCompanionsClient {
-
-    private static final ItemPropertyFunction BUCKET_VARIANT = (stack, clientLevel, entity, seed) -> {
-        var customData = stack.get(DataComponents.BUCKET_ENTITY_DATA);
-        if (customData != null) {
-            return customData.copyTag().getInt("Variant");
-        } else {
-            return 0.0F;
-        }
-    };
-
-    private static void registerProperty(Item item, ResourceLocation id, ItemPropertyFunction function) {
-        ItemPropertiesAccessor.getPROPERTIES().computeIfAbsent(item, $ -> new HashMap<>()).put(id, function);
-    }
 
     public static void init() {
         registerEntityRenderers();
@@ -48,8 +23,6 @@ public class CrittersAndCompanionsClient {
     }
 
     public static void setup() {
-        registerProperty(CACItems.DUMBO_OCTOPUS_BUCKET.get(), ResourceLocation.withDefaultNamespace("variant"), BUCKET_VARIANT);
-        registerProperty(CACItems.SEA_BUNNY_BUCKET.get(), ResourceLocation.withDefaultNamespace("variant"), BUCKET_VARIANT);
         registerMenuScreens();
     }
 
@@ -82,6 +55,6 @@ public class CrittersAndCompanionsClient {
     }
 
     private static void registerMenuScreens() {
-        MenuRegistry.registerScreenFactory(CACMenuTypes.ROLY_POLY_CHEST.get(), RolyPolyScreen::new);
+        MenuScreenRegistry.registerScreenFactory(CACMenuTypes.ROLY_POLY_CHEST.get(), RolyPolyScreen::new);
     }
 }

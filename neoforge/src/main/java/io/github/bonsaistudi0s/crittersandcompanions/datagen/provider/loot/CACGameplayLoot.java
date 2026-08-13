@@ -4,8 +4,8 @@ import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.loot.LootTableSubProvider;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -26,19 +26,19 @@ public final class CACGameplayLoot implements LootTableSubProvider {
     public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> consumer) {
         ResourceKey<LootTable> commonKey = ResourceKey.create(
                 Registries.LOOT_TABLE,
-                ResourceLocation.fromNamespaceAndPath(CrittersAndCompanions.MODID, "gameplay/digging/common")
+                Identifier.fromNamespaceAndPath(CrittersAndCompanions.MODID, "gameplay/digging/common")
         );
         ResourceKey<LootTable> trashKey = ResourceKey.create(
                 Registries.LOOT_TABLE,
-                ResourceLocation.fromNamespaceAndPath(CrittersAndCompanions.MODID, "gameplay/digging/trash")
+                Identifier.fromNamespaceAndPath(CrittersAndCompanions.MODID, "gameplay/digging/trash")
         );
         ResourceKey<LootTable> treasureKey = ResourceKey.create(
                 Registries.LOOT_TABLE,
-                ResourceLocation.fromNamespaceAndPath(CrittersAndCompanions.MODID, "gameplay/digging/treasure")
+                Identifier.fromNamespaceAndPath(CrittersAndCompanions.MODID, "gameplay/digging/treasure")
         );
         ResourceKey<LootTable> diggingKey = ResourceKey.create(
                 Registries.LOOT_TABLE,
-                ResourceLocation.fromNamespaceAndPath(CrittersAndCompanions.MODID, "gameplay/digging")
+                Identifier.fromNamespaceAndPath(CrittersAndCompanions.MODID, "gameplay/digging")
         );
 
         consumer.accept(

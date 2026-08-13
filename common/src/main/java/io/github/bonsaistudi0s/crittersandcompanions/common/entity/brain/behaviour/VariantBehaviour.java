@@ -1,15 +1,17 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour;
 
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class VariantBehaviour implements Behaviour {
+
     private final Mob owner;
     private final EntityDataAccessor<Integer> dataAccessor;
     private final int count;
@@ -34,19 +36,19 @@ public class VariantBehaviour implements Behaviour {
     }
 
     @Override
-    public void finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, SpawnGroupData groupData) {
-        if (spawnType == MobSpawnType.BUCKET) return;
+    public void finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnType, SpawnGroupData groupData) {
+        if (spawnType == EntitySpawnReason.BUCKET) return;
         setVariant(owner.getRandom().nextInt(0, count));
     }
 
     @Override
-    public void read(CompoundTag nbt) {
-        setVariant(nbt.getInt("Variant"));
+    public void read(ValueInput input) {
+        setVariant(input.getIntOr("Variant", 0));
     }
 
     @Override
-    public void save(CompoundTag nbt) {
-        nbt.putInt("Variant", getVariant());
+    public void save(ValueOutput output) {
+        output.putInt("Variant", getVariant());
     }
 
     public void inherit(Mob parentA, Mob parentB) {

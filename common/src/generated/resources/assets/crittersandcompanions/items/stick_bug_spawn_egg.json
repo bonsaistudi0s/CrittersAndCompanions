@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "crittersandcompanions:item/stick_bug_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -5672136
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -9403106
+      }
+    ]
+  }
+}

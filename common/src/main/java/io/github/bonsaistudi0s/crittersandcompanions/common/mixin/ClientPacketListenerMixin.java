@@ -1,19 +1,17 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.mixin;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.world.entity.Entity;
-
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
 import io.github.bonsaistudi0s.crittersandcompanions.client.sound.BugsWalkSoundInstance;
 import io.github.bonsaistudi0s.crittersandcompanions.client.sound.DragonflySoundInstance;
 import io.github.bonsaistudi0s.crittersandcompanions.client.sound.LadybugFlySoundInstance;
 import io.github.bonsaistudi0s.crittersandcompanions.client.sound.SnailWalkSoundInstance;
 import io.github.bonsaistudi0s.crittersandcompanions.common.entity.*;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.world.entity.Entity;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientPacketListener.class)
 public class ClientPacketListenerMixin {

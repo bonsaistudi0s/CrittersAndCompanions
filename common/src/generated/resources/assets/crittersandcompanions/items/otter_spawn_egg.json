@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "crittersandcompanions:item/otter_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -13292492
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -4942700
+      }
+    ]
+  }
+}

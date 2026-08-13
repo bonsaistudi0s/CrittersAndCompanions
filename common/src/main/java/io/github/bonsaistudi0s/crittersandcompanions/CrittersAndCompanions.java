@@ -19,8 +19,8 @@ import io.github.bonsaistudi0s.crittersandcompanions.common.world.CACWorldGen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.DyeColor;
@@ -30,8 +30,8 @@ public class CrittersAndCompanions {
 
     public static final String MODID = "crittersandcompanions";
 
-    public static ResourceLocation createId(String path) {
-        return ResourceLocation.fromNamespaceAndPath(MODID, path);
+    public static Identifier createId(String path) {
+        return Identifier.fromNamespaceAndPath(MODID, path);
     }
 
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS = DeferredRegister.create(MODID, Registries.CREATIVE_MODE_TAB);
@@ -92,10 +92,9 @@ public class CrittersAndCompanions {
         TickEvent.SERVER_POST.register(LushCaveSpawnHandler::tick);
 
         EntityEvent.LIVING_CHECK_SPAWN.register((entity, world, x, y, z, type, spawner) -> {
-            if (CACCommonConfig.HANDLER.instance().spawning.preventMonsterSpawnsInLushCaves && entity instanceof Monster && type == MobSpawnType.NATURAL) {
+            if (CACCommonConfig.HANDLER.instance().spawning.preventMonsterSpawnsInLushCaves && entity instanceof Monster && type == EntitySpawnReason.NATURAL) {
                 if (world.getBiome(BlockPos.containing(x, y, z)).is(CACTags.IS_LUSH)) {
-                    // Bug in Architectury 13.0.11
-                    // TODO: check if this is an issue when porting to 1.20.1
+                    // Bug in Architectury 19.0.1
                     return Platform.isFabric() ? EventResult.interruptFalse() : EventResult.interruptTrue();
                 }
             }

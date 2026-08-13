@@ -1,5 +1,6 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.mixin;
 
+import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.TamableAnimal;
@@ -10,8 +11,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
-import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
 
 @Mixin(ChestBlock.class)
 public class ChestBlockMixin {

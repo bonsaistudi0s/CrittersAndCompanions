@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "crittersandcompanions:item/dumbo_octopus_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -205748
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -15325648
+      }
+    ]
+  }
+}

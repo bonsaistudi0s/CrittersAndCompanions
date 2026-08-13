@@ -2,6 +2,7 @@ package io.github.bonsaistudi0s.crittersandcompanions.common.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -11,6 +12,8 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import org.jspecify.annotations.NonNull;
+
 public class SeaBunnySlimeBlock extends HalfTransparentBlock {
 
     public SeaBunnySlimeBlock(Properties properties) {
@@ -18,17 +21,17 @@ public class SeaBunnySlimeBlock extends HalfTransparentBlock {
     }
 
     @Override
-    public VoxelShape getCollisionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos, CollisionContext collisionContext) {
+    public @NonNull VoxelShape getCollisionShape(@NonNull BlockState blockState, @NonNull BlockGetter blockGetter, @NonNull BlockPos blockPos, @NonNull CollisionContext collisionContext) {
         return Shapes.empty();
     }
 
     @Override
-    public VoxelShape getOcclusionShape(BlockState blockState, BlockGetter blockGetter, BlockPos blockPos) {
+    protected @NonNull VoxelShape getOcclusionShape(@NonNull BlockState state) {
         return Shapes.empty();
     }
 
     @Override
-    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+    protected void entityInside(@NonNull BlockState state, @NonNull Level level, @NonNull BlockPos pos, Entity entity, @NonNull InsideBlockEffectApplier applier, boolean intersects) {
         entity.resetFallDistance();
     }
 
@@ -40,5 +43,4 @@ public class SeaBunnySlimeBlock extends HalfTransparentBlock {
     public boolean canStickTo(BlockState state, BlockState other) {
         return !other.is(Blocks.SLIME_BLOCK) && !other.is(Blocks.HONEY_BLOCK);
     }
-
 }

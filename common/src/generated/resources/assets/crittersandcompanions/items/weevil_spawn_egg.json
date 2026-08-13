@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "crittersandcompanions:item/weevil_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -5215430
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -6859214
+      }
+    ]
+  }
+}

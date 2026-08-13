@@ -1,9 +1,8 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.OtterEntity;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.player.Player;
-
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.OtterEntity;
 
 public class OtterLookAtPlayerGoal extends LookAtPlayerGoal {
     private final OtterEntity otter;

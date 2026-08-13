@@ -1,8 +1,7 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.control;
 
-import net.minecraft.world.entity.ai.control.LookControl;
-
 import io.github.bonsaistudi0s.crittersandcompanions.common.entity.OtterEntity;
+import net.minecraft.world.entity.ai.control.LookControl;
 
 public class OtterLookControl extends LookControl {
     private final OtterEntity otter;

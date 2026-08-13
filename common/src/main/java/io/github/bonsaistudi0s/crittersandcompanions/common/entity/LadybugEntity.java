@@ -1,30 +1,5 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.tags.FluidTags;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.AgeableMob;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.TamableAnimal;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.control.FlyingMoveControl;
-import net.minecraft.world.entity.ai.goal.*;
-import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
-import net.minecraft.world.entity.ai.navigation.PathNavigation;
-import net.minecraft.world.entity.animal.FlyingAnimal;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.state.BlockState;
-
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
-
 import io.github.bonsaistudi0s.crittersandcompanions.common.entity.animation.BugAnimations;
 import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.*;
 import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.FlyingTamablePanicGoal;
@@ -32,11 +7,35 @@ import io.github.bonsaistudi0s.crittersandcompanions.common.registry.AnimalTags;
 import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACEntities;
 import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACSounds;
 import io.github.bonsaistudi0s.crittersandcompanions.common.util.EntityUtils;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.FlyingMoveControl;
+import net.minecraft.world.entity.ai.goal.*;
+import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.FlyingAnimal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animatable.manager.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
-
 
 public class LadybugEntity extends TamableAnimal implements GeoEntity, FlyingAnimal {
 
@@ -75,7 +74,7 @@ public class LadybugEntity extends TamableAnimal implements GeoEntity, FlyingAni
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes()
+        return Animal.createAnimalAttributes()
                 .add(Attributes.MAX_HEALTH, 8.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.2D)
                 .add(Attributes.FLYING_SPEED, 0.8D);
@@ -87,14 +86,14 @@ public class LadybugEntity extends TamableAnimal implements GeoEntity, FlyingAni
     }
 
     @Override
-    public LadybugEntity getBreedOffspring(ServerLevel level, AgeableMob entity) {
-        var baby = CACEntities.LADYBUG.get().create(level);
+    public LadybugEntity getBreedOffspring(@NonNull ServerLevel level, @NonNull AgeableMob entity) {
+        var baby = CACEntities.LADYBUG.get().create(level, EntitySpawnReason.BREEDING);
         if (baby == null) {
             return null;
         }
 
         if (isTame()) {
-            baby.setOwnerUUID(getOwnerUUID());
+            baby.setOwnerReference(getOwnerReference());
             baby.setTame(true, true);
         }
 
@@ -107,17 +106,13 @@ public class LadybugEntity extends TamableAnimal implements GeoEntity, FlyingAni
     }
 
     @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
+    public @NonNull AnimatableInstanceCache getAnimatableInstanceCache() {
         return cache;
     }
 
     @Override
-    protected PathNavigation createNavigation(Level level) {
-        var navigation = new FlyingPathNavigation(this, level);
-        navigation.setCanOpenDoors(false);
-        navigation.setCanFloat(true);
-        navigation.setCanPassDoors(true);
-        return navigation;
+    protected @NonNull PathNavigation createNavigation(@NonNull Level level) {
+        return new FlyingPathNavigation(this, level);
     }
 
     @Override
@@ -145,7 +140,7 @@ public class LadybugEntity extends TamableAnimal implements GeoEntity, FlyingAni
     }
 
     @Override
-    public boolean causeFallDamage(float fallDistance, float multiplier, @NotNull DamageSource source) {
+    public boolean causeFallDamage(double fallDistance, float damageMultiplier, @NonNull DamageSource damageSource) {
         return false;
     }
 
@@ -171,5 +166,10 @@ public class LadybugEntity extends TamableAnimal implements GeoEntity, FlyingAni
     @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
         return !isTame() && !hasCustomName();
+    }
+
+    @Override
+    public float getAgeScale() {
+        return 1.0F;
     }
 }

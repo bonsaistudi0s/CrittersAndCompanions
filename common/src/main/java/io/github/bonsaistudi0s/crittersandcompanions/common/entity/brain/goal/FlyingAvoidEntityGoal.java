@@ -18,7 +18,7 @@ public class FlyingAvoidEntityGoal<T extends LivingEntity> extends AvoidEntityGo
 
     @Override
     public boolean canUse() {
-        this.toAvoid = this.mob.level().getNearestEntity(
+        this.toAvoid = getServerLevel(this.mob).getNearestEntity(
                 this.mob.level().getEntitiesOfClass(this.avoidClass, this.mob.getBoundingBox().inflate(this.maxDist, this.maxDist, this.maxDist), (livingEntity) -> true),
                 this.avoidEntityTargeting,
                 this.mob, this.mob.getX(), this.mob.getY(), this.mob.getZ()

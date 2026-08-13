@@ -1,11 +1,13 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour;
 
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class ClimbingBehaviour implements Behaviour {
+
     private final Mob owner;
     private final EntityDataAccessor<Boolean> dataAccessor;
 
@@ -28,13 +30,13 @@ public class ClimbingBehaviour implements Behaviour {
     }
 
     @Override
-    public void read(CompoundTag nbt) {
-        setClimbing(nbt.getBoolean("Climbing"));
+    public void read(ValueInput input) {
+        setClimbing(input.getBooleanOr("Climbing", false));
     }
 
     @Override
-    public void save(CompoundTag nbt) {
-        nbt.putBoolean("Climbing", isClimbing());
+    public void save(ValueOutput output) {
+        output.putBoolean("Climbing", isClimbing());
     }
 
     @Override

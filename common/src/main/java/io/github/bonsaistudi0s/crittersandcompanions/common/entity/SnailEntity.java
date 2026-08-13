@@ -6,7 +6,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -21,6 +21,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -28,8 +29,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.Map;
+
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
 import io.github.bonsaistudi0s.crittersandcompanions.common.entity.animation.BugAnimations;
@@ -43,12 +47,11 @@ import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACSounds;
 import io.github.bonsaistudi0s.crittersandcompanions.common.util.EntityUtils;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animatable.manager.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.state.AnimationTest;
 import software.bernie.geckolib.util.GeckoLibUtil;
-
 
 public class SnailEntity extends TamableAnimal implements GeoEntity {
 
@@ -61,8 +64,8 @@ public class SnailEntity extends TamableAnimal implements GeoEntity {
 
     public static final AnimalTags TAGS = AnimalTags.create(CACEntities.SNAIL.getKey());
 
-    private static final ResourceLocation SHELL_KNOCKBACK_RESIST = CrittersAndCompanions.createId("shell_knockback_resistance");
-    private static final ResourceLocation SHELL_ARMOR = CrittersAndCompanions.createId("shell_armor");
+    private static final Identifier SHELL_KNOCKBACK_RESIST = CrittersAndCompanions.createId("shell_knockback_resistance");
+    private static final Identifier SHELL_ARMOR = CrittersAndCompanions.createId("shell_armor");
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
@@ -102,7 +105,7 @@ public class SnailEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(SynchedEntityData.@NonNull Builder builder) {
         super.defineSynchedData(builder);
         builder.define(WAKING_UP_TICKS, -1);
     }
@@ -124,17 +127,17 @@ public class SnailEntity extends TamableAnimal implements GeoEntity {
                     level().playSound(null, getX(), getY(), getZ(), SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 1.0F, 1.8F);
                     harvest.startCooldown();
                 }
-                return InteractionResult.sidedSuccess(false);
+                return InteractionResult.SUCCESS;
             }
 
-            return InteractionResult.sidedSuccess(true);
+            return InteractionResult.SUCCESS;
         }
 
         return super.mobInteract(player, hand);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes()
+        return Animal.createAnimalAttributes()
                 .add(Attributes.MAX_HEALTH, 16.0)
                 .add(Attributes.MOVEMENT_SPEED, 0.1D)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.5D);
@@ -146,8 +149,8 @@ public class SnailEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    public @Nullable SnailEntity getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        var baby = CACEntities.SNAIL.get().create(level);
+    public @Nullable SnailEntity getBreedOffspring(@NonNull ServerLevel level, @NonNull AgeableMob otherParent) {
+        var baby = CACEntities.SNAIL.get().create(level, EntitySpawnReason.BREEDING);
         if (baby == null) {
             return null;
         }
@@ -157,7 +160,7 @@ public class SnailEntity extends TamableAnimal implements GeoEntity {
         }
 
         if (isTame()) {
-            baby.setOwnerUUID(getOwnerUUID());
+            baby.setOwnerReference(getOwnerReference());
             baby.setTame(true, true);
         }
 
@@ -216,7 +219,7 @@ public class SnailEntity extends TamableAnimal implements GeoEntity {
         if (orderedToSit) {
             triggerAnim("controller", "hide");
         } else {
-            setWakingUpTicks(26);
+            setWakingUpTicks(isBaby() ? 5 : 26);
             triggerAnim("controller", "wake_up");
         }
 
@@ -265,7 +268,7 @@ public class SnailEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
+    public @NonNull AnimatableInstanceCache getAnimatableInstanceCache() {
         return cache;
     }
 
@@ -393,6 +396,11 @@ public class SnailEntity extends TamableAnimal implements GeoEntity {
         return !isTame() && !hasCustomName();
     }
 
+    @Override
+    public float getAgeScale() {
+        return 1.0F;
+    }
+
     private static class SnailNavigation extends WallClimberNavigation {
 
         public SnailNavigation(SnailEntity mob, Level level) {
@@ -412,30 +420,41 @@ public class SnailEntity extends TamableAnimal implements GeoEntity {
     private static class SnailAnimations extends BugAnimations<SnailEntity> {
 
         private static final RawAnimation SIT_ANIM = RawAnimation.begin().thenLoop("sit");
-        private static final RawAnimation HIDE_ANIM = RawAnimation.begin().thenPlay("hide");
-        private static final RawAnimation WAKE_UP_ANIM = RawAnimation.begin().thenPlay("wake_up");
+        private static final RawAnimation HIDE_ANIM = RawAnimation.begin().thenPlayAndHold("hide");
+        private static final RawAnimation WAKE_UP_ANIM = RawAnimation.begin().thenPlayAndHold("wake_up");
 
         public SnailAnimations(Behaviours behaviours) {
-            super(behaviours);
+            super(behaviours, 0.0003);
         }
 
         public static AnimationController<SnailEntity> createController(SnailEntity animatable) {
-            return new AnimationController<>(animatable, "controller", 4, new SnailAnimations(animatable.getBehaviours()))
-                    .triggerableAnim("wake_up", WAKE_UP_ANIM)
-                    .triggerableAnim("hide", HIDE_ANIM);
+            return createController(new SnailAnimations(animatable.getBehaviours()), Map.of(
+                    "hide", HIDE_ANIM,
+                    "wake_up", WAKE_UP_ANIM
+            ));
         }
 
         @Override
-        protected @Nullable RawAnimation getCustomAnimation(AnimationState<SnailEntity> state) {
-            if (state.getAnimatable().isWakingUp()) {
+        protected @Nullable RawAnimation getCustomAnimation(@NonNull AnimationTest<SnailEntity> animatable) {
+            if (animatable.animatable().isWakingUp()) {
                 return null;
             }
 
-            if (state.getAnimatable().isInSittingPose()) {
+            if (animatable.animatable().isInSittingPose()) {
+                animatable.controller().setTransitionTicks(0);
                 return SIT_ANIM;
             }
 
             return null;
+        }
+
+        @Override
+        protected int getTransitionTicks(@NonNull AnimationTest<SnailEntity> animatable, @NonNull RawAnimation targetAnimation) {
+            if (animatable.isCurrentAnimation(WAKE_UP_ANIM)) {
+                return 0;
+            }
+
+            return super.getTransitionTicks(animatable, targetAnimation);
         }
     }
 }

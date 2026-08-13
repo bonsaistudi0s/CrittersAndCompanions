@@ -1,31 +1,27 @@
 package io.github.bonsaistudi0s.crittersandcompanions.datagen.provider;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.data.PackOutput;
-import net.minecraft.data.tags.ItemTagsProvider;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-
-import org.jetbrains.annotations.NotNull;
-
-import java.util.concurrent.CompletableFuture;
-
 import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
 import io.github.bonsaistudi0s.crittersandcompanions.common.entity.*;
 import io.github.bonsaistudi0s.crittersandcompanions.common.registry.AnimalTags;
 import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACItems;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.PackOutput;
+import net.minecraft.resources.Identifier;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.data.ItemTagsProvider;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.concurrent.CompletableFuture;
 
 public final class CACItemTags extends ItemTagsProvider {
 
-    public CACItemTags(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, CompletableFuture<TagLookup<Block>> blockTags, ExistingFileHelper fileHelper) {
-        super(output, lookupProvider, blockTags, CrittersAndCompanions.MODID, fileHelper);
+    public CACItemTags(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+        super(output, lookupProvider, CrittersAndCompanions.MODID);
     }
 
     @Override
@@ -78,7 +74,7 @@ public final class CACItemTags extends ItemTagsProvider {
         tag(SeaBunnyEntity.TAGS.food()).addOptionalTag(cTag("sponges"));
         temptWithFood(SeaBunnyEntity.TAGS);
 
-        tag(TagKey.create(Registries.ITEM, ResourceLocation.withDefaultNamespace("enchantable/durability"))).add(CACItems.GRAPPLING_HOOK.get());
+        tag(TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace("enchantable/durability"))).add(CACItems.GRAPPLING_HOOK.get());
     }
 
     private void temptWithFood(AnimalTags tags) {
@@ -86,6 +82,6 @@ public final class CACItemTags extends ItemTagsProvider {
     }
 
     private TagKey<Item> cTag(String tag) {
-        return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", tag));
+        return TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", tag));
     }
 }

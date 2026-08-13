@@ -1,16 +1,14 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.mixin.behaviour;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.BehaviourDriven;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
-
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.Behaviour;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.BehaviourDriven;
 
 @Mixin(LivingEntity.class)
 public class LivingEntityMixin implements BehaviourDriven {
@@ -32,11 +30,10 @@ public class LivingEntityMixin implements BehaviourDriven {
     }
 
     @Inject(
-            method = "dropEquipment()V",
+            method = "dropEquipment",
             at = @At("HEAD")
     )
-    private void behaviourDropEquipment(CallbackInfo ci) {
-        getBehaviours().forEach(Behaviour::dropEquipment);
+    private void behaviourDropEquipment(ServerLevel level, CallbackInfo ci) {
+        getBehaviours().forEach(behaviour -> behaviour.dropEquipment(level));
     }
-
 }

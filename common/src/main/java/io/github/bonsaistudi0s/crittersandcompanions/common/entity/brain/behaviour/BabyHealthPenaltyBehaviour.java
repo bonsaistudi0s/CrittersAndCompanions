@@ -1,17 +1,15 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour;
 
-import net.minecraft.resources.ResourceLocation;
+import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-
 import org.jetbrains.annotations.NotNull;
-
-import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
 
 public class BabyHealthPenaltyBehaviour implements Behaviour {
 
-    private static final ResourceLocation BABY_HEALTH_ID = CrittersAndCompanions.createId("baby_health_penalty");
+    private static final Identifier BABY_HEALTH_ID = CrittersAndCompanions.createId("baby_health_penalty");
     @NotNull
     private final AgeableMob owner;
 

@@ -1,5 +1,7 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.item;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.config.CACCommonConfig;
+import io.github.bonsaistudi0s.crittersandcompanions.common.platform.PlatformHooks;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
@@ -7,21 +9,20 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
+import org.jspecify.annotations.NonNull;
 
 import java.util.Comparator;
-import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Stream;
-
-import io.github.bonsaistudi0s.crittersandcompanions.common.config.CACCommonConfig;
-import io.github.bonsaistudi0s.crittersandcompanions.common.platform.PlatformHooks;
 
 public class PearlNecklaceItem extends Item {
 
     private static Stream<ItemStack> getEquipment(Player player) {
         return Stream.of(
-                player.getInventory().items.stream(),
+                player.getInventory().getNonEquipmentItems().stream(),
                 PlatformHooks.getAdditionalEquipment(player)
         ).flatMap(Function.identity());
     }
@@ -47,19 +48,19 @@ public class PearlNecklaceItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack itemStack, TooltipContext context, List<Component> components, TooltipFlag tooltipFlag) {
-        components.add(Component.translatable("pearl_necklace.level", this.level).withStyle(ChatFormatting.DARK_GRAY));
-        components.add(Component.empty());
+    @SuppressWarnings("deprecation")
+    public void appendHoverText(@NonNull ItemStack stack, Item.@NonNull TooltipContext context, @NonNull TooltipDisplay tooltipDisplay, Consumer<Component> tooltipAdder, @NonNull TooltipFlag flag) {
+        tooltipAdder.accept(Component.translatable("pearl_necklace.level", this.level).withStyle(ChatFormatting.DARK_GRAY));
+        tooltipAdder.accept(Component.empty());
 
-        components.add(Component.translatable("pearl_necklace.swim_speed", percentage(level, CACCommonConfig.HANDLER.instance().necklace.swimSpeed)).withStyle(ChatFormatting.GRAY));
-        components.add(Component.translatable("pearl_necklace.drowned_range", percentage(level, CACCommonConfig.HANDLER.instance().necklace.drownedRangeDebuff)).withStyle(ChatFormatting.GRAY));
+        tooltipAdder.accept(Component.translatable("pearl_necklace.swim_speed", percentage(level, CACCommonConfig.HANDLER.instance().necklace.swimSpeed)).withStyle(ChatFormatting.GRAY));
+        tooltipAdder.accept(Component.translatable("pearl_necklace.drowned_range", percentage(level, CACCommonConfig.HANDLER.instance().necklace.drownedRangeDebuff)).withStyle(ChatFormatting.GRAY));
         if (level > 1) {
-            components.add(Component.translatable("pearl_necklace.guardian_range", percentage(level, CACCommonConfig.HANDLER.instance().necklace.guardianRangeDebuff)).withStyle(ChatFormatting.GRAY));
+            tooltipAdder.accept(Component.translatable("pearl_necklace.guardian_range", percentage(level, CACCommonConfig.HANDLER.instance().necklace.guardianRangeDebuff)).withStyle(ChatFormatting.GRAY));
         }
     }
 
     public int getLevel() {
         return this.level;
     }
-
 }

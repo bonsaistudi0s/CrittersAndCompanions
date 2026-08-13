@@ -1,12 +1,11 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.platform;
 
+import dev.architectury.injectables.annotations.ExpectPlatform;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.stream.Stream;
-
-import dev.architectury.injectables.annotations.ExpectPlatform;
 
 public class PlatformHooks {
 

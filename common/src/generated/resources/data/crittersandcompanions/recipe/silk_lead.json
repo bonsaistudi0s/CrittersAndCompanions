@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "#c:slime_balls",
+    "S": "crittersandcompanions:silk"
+  },
+  "pattern": [
+    "SS ",
+    "SB ",
+    "  S"
+  ],
+  "result": {
+    "count": 1,
+    "id": "crittersandcompanions:silk_lead"
+  }
+}

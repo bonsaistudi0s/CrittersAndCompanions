@@ -1,7 +1,12 @@
 package io.github.bonsaistudi0s.crittersandcompanions.neoforge;
 
+import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
+import io.github.bonsaistudi0s.crittersandcompanions.common.handler.PlayerHandler;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACPotions;
+import io.github.bonsaistudi0s.crittersandcompanions.neoforge.common.loot.AddItemModifier;
+import io.github.bonsaistudi0s.crittersandcompanions.neoforge.common.loot.ReplaceItemModifier;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
@@ -15,12 +20,6 @@ import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
-
-import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
-import io.github.bonsaistudi0s.crittersandcompanions.common.handler.PlayerHandler;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACPotions;
-import io.github.bonsaistudi0s.crittersandcompanions.neoforge.common.loot.AddItemModifier;
-import io.github.bonsaistudi0s.crittersandcompanions.neoforge.common.loot.ReplaceItemModifier;
 
 @Mod(CrittersAndCompanions.MODID)
 @EventBusSubscriber(modid = CrittersAndCompanions.MODID)
@@ -38,7 +37,7 @@ public final class CrittersAndCompanionsNeoForge {
     @SubscribeEvent
     public static void onAddPackFinders(AddPackFindersEvent event) {
         event.addPackFinders(
-                ResourceLocation.fromNamespaceAndPath(CrittersAndCompanions.MODID, "resourcepacks/friendlyart"),
+                Identifier.fromNamespaceAndPath(CrittersAndCompanions.MODID, "resourcepacks/friendlyart"),
                 PackType.CLIENT_RESOURCES,
                 Component.literal("Friendly Critter Art"),
                 PackSource.BUILT_IN,

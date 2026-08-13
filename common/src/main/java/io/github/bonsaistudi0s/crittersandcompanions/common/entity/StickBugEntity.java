@@ -1,5 +1,12 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.animation.BugAnimations;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.*;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.DancingStrollGoal;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.AnimalTags;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACEntities;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACSounds;
+import io.github.bonsaistudi0s.crittersandcompanions.common.util.EntityUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -8,32 +15,24 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.animation.BugAnimations;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.*;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.DancingStrollGoal;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.AnimalTags;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACEntities;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACSounds;
-import io.github.bonsaistudi0s.crittersandcompanions.common.util.EntityUtils;
+import org.jspecify.annotations.NonNull;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animatable.manager.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
-
 
 public class StickBugEntity extends TamableAnimal implements GeoEntity {
 
@@ -73,7 +72,9 @@ public class StickBugEntity extends TamableAnimal implements GeoEntity {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 6.0D).add(Attributes.MOVEMENT_SPEED, 0.15D);
+        return Animal.createAnimalAttributes()
+                .add(Attributes.MAX_HEALTH, 6.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.15D);
     }
 
     @Override
@@ -86,8 +87,8 @@ public class StickBugEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    public StickBugEntity getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        var baby = CACEntities.STICK_BUG.get().create(level);
+    public StickBugEntity getBreedOffspring(@NonNull ServerLevel level, @NonNull AgeableMob otherParent) {
+        var baby = CACEntities.STICK_BUG.get().create(level, EntitySpawnReason.BREEDING);
         if (baby == null) {
             return null;
         }
@@ -97,7 +98,7 @@ public class StickBugEntity extends TamableAnimal implements GeoEntity {
         }
 
         if (isTame()) {
-            baby.setOwnerUUID(getOwnerUUID());
+            baby.setOwnerReference(getOwnerReference());
             baby.setTame(true, true);
         }
 
@@ -106,11 +107,11 @@ public class StickBugEntity extends TamableAnimal implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(BugAnimations.createController(this));
+        controllers.add(BugAnimations.createController(this, 0.001));
     }
 
     @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
+    public @NonNull AnimatableInstanceCache getAnimatableInstanceCache() {
         return cache;
     }
 
@@ -122,5 +123,10 @@ public class StickBugEntity extends TamableAnimal implements GeoEntity {
     @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
         return !isTame() && !hasCustomName();
+    }
+
+    @Override
+    public float getAgeScale() {
+        return 1.0F;
     }
 }

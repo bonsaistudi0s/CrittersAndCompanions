@@ -1,15 +1,15 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal;
 
-import java.util.EnumSet;
-import java.util.function.Consumer;
-import java.util.function.Predicate;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.goal.MoveToBlockGoal;
 import net.minecraft.world.level.LevelReader;
+
+import java.util.EnumSet;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 public class TamableLieOnBedGoal<T extends TamableAnimal> extends MoveToBlockGoal {
     private final T mob;

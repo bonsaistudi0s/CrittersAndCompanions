@@ -9,20 +9,25 @@ import net.neoforged.neoforge.data.event.GatherDataEvent;
 public class CrittersAndCompanionsData {
 
     @SubscribeEvent
-    public static void gatherData(GatherDataEvent event) {
+    public static void gatherDataClient(GatherDataEvent.Client event) {
         var output = event.getGenerator().getPackOutput();
-        var fileHelper = event.getExistingFileHelper();
-        var lookup = event.getLookupProvider();
 
         event.addProvider(new CACLang(output));
-        event.addProvider(new CACItemModels(output, fileHelper));
+        event.addProvider(new CACModels(output));
+    }
+
+    @SubscribeEvent
+    public static void gatherDataServer(GatherDataEvent.Server event) {
+        var output = event.getGenerator().getPackOutput();
+        var lookup = event.getLookupProvider();
+
         event.addProvider(new CACRecipes(output, lookup));
         event.addProvider(CACLootTableProvider.create(output, lookup));
 
-        var blockTags = event.addProvider(new CACBlockTags(output, lookup, fileHelper));
-        event.addProvider(new CACEntityTags(output, lookup, fileHelper));
-        event.addProvider(new CACBiomeTags(output, lookup, fileHelper));
-        event.addProvider(new CACItemTags(output, lookup, blockTags.contentsGetter(), fileHelper));
+        event.addProvider(new CACBlockTags(output, lookup));
+        event.addProvider(new CACEntityTags(output, lookup));
+        event.addProvider(new CACBiomeTags(output, lookup));
+        event.addProvider(new CACItemTags(output, lookup));
         
         event.addProvider(new CACWorldGenProvider(output, lookup));
     }

@@ -1,5 +1,14 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.animation.BugAnimations;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.*;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.DancingStrollGoal;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.FreezeWhileChestAccessedGoal;
+import io.github.bonsaistudi0s.crittersandcompanions.common.menu.RolyPolyMenu;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.AnimalTags;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACEntities;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACSounds;
+import io.github.bonsaistudi0s.crittersandcompanions.common.util.EntityUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -11,35 +20,29 @@ import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.animation.BugAnimations;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.*;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.DancingStrollGoal;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.FreezeWhileChestAccessedGoal;
-import io.github.bonsaistudi0s.crittersandcompanions.common.menu.RolyPolyMenu;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.AnimalTags;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACEntities;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACSounds;
-import io.github.bonsaistudi0s.crittersandcompanions.common.util.EntityUtils;
+import org.jspecify.annotations.NonNull;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animatable.manager.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
-
 
 public class RolyPolyEntity extends TamableAnimal implements GeoEntity {
 
-    private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(RolyPolyEntity.class,
-            EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Boolean> HAS_CHEST = SynchedEntityData.defineId(RolyPolyEntity.class,
-            EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(
+            RolyPolyEntity.class,
+            EntityDataSerializers.INT
+    );
+    private static final EntityDataAccessor<Boolean> HAS_CHEST = SynchedEntityData.defineId(
+            RolyPolyEntity.class,
+            EntityDataSerializers.BOOLEAN
+    );
     public static final AnimalTags TAGS = AnimalTags.create(CACEntities.ROLY_POLY.getKey());
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -51,9 +54,17 @@ public class RolyPolyEntity extends TamableAnimal implements GeoEntity {
 
     @Override
     public void registerBehaviours(Behaviours behaviours) {
-        behaviours.add(new ChestBehaviour(this, HAS_CHEST, RolyPolyMenu.SLOTS,
-                (id, inv, container) -> new RolyPolyMenu(id, inv, container,
-                        () -> getBehaviours().the(ChestBehaviour.class).dropEquipment())));
+        behaviours.add(new ChestBehaviour(
+                this, HAS_CHEST, RolyPolyMenu.SLOTS,
+                (id, inv, container) -> new RolyPolyMenu(
+                        id, inv, container,
+                        () -> {
+                            if (level() instanceof ServerLevel serverLevel) {
+                                getBehaviours().the(ChestBehaviour.class).dropEquipment(serverLevel);
+                            }
+                        }
+                )
+        ));
         behaviours.add(new VariantBehaviour(this, VARIANT, 7));
         behaviours.add(new DancingBehaviour(this, 2));
         behaviours.add(new TameableBehaviour(this, TAGS));
@@ -78,7 +89,7 @@ public class RolyPolyEntity extends TamableAnimal implements GeoEntity {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes()
+        return Animal.createAnimalAttributes()
                 .add(Attributes.MAX_HEALTH, 16.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.2D);
     }
@@ -93,8 +104,8 @@ public class RolyPolyEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    public RolyPolyEntity getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        var baby = CACEntities.ROLY_POLY.get().create(level);
+    public RolyPolyEntity getBreedOffspring(@NonNull ServerLevel level, @NonNull AgeableMob otherParent) {
+        var baby = CACEntities.ROLY_POLY.get().create(level, EntitySpawnReason.BREEDING);
         if (baby == null) {
             return null;
         }
@@ -104,7 +115,7 @@ public class RolyPolyEntity extends TamableAnimal implements GeoEntity {
         }
 
         if (isTame()) {
-            baby.setOwnerUUID(getOwnerUUID());
+            baby.setOwnerReference(getOwnerReference());
             baby.setTame(true, true);
         }
 
@@ -117,7 +128,7 @@ public class RolyPolyEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
+    public @NonNull AnimatableInstanceCache getAnimatableInstanceCache() {
         return cache;
     }
 
@@ -150,5 +161,10 @@ public class RolyPolyEntity extends TamableAnimal implements GeoEntity {
     @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
         return !isTame() && !hasCustomName();
+    }
+
+    @Override
+    public float getAgeScale() {
+        return 1.0F;
     }
 }

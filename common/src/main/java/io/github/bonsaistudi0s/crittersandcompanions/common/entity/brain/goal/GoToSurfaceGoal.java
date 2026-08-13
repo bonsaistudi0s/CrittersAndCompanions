@@ -1,5 +1,7 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.OtterEntity;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -10,10 +12,8 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
 
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.OtterEntity;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACSounds;
-
 public class GoToSurfaceGoal extends Goal {
+
     private final OtterEntity mob;
     private final int timeoutTime;
     private boolean goingLand;
@@ -90,7 +90,7 @@ public class GoToSurfaceGoal extends Goal {
     public void tick() {
         // Embed goals sometimes computee client sided ticks due to a sync error, although this happens in singleplayer
         // it's better to encapsulate the method
-        if (mob.level().isClientSide) {
+        if (mob.level().isClientSide()) {
             return;
         }
 

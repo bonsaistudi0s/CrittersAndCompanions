@@ -1,28 +1,5 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.mixin;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtUtils;
-import net.minecraft.nbt.Tag;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
-
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.*;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import java.util.HashSet;
-import java.util.Set;
-import java.util.UUID;
-
 import io.github.bonsaistudi0s.crittersandcompanions.common.config.CACCommonConfig;
 import io.github.bonsaistudi0s.crittersandcompanions.common.extension.ISilkLeashState;
 import io.github.bonsaistudi0s.crittersandcompanions.common.item.PearlNecklaceItem;
@@ -34,12 +11,32 @@ import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACItems;
 import it.unimi.dsi.fastutil.Pair;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectObjectImmutablePair;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityReference;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin extends Entity implements ISilkLeashState {
 
     @Unique
-    private final Pair<Set<UUID>, Set<UUID>> savedLeashState = new ObjectObjectImmutablePair<>(new HashSet<>(), new HashSet<>());
+    private final Pair<Set<EntityReference<LivingEntity>>, Set<EntityReference<LivingEntity>>> savedLeashState = new ObjectObjectImmutablePair<>(new HashSet<>(), new HashSet<>());
 
     @Unique
     private boolean needsLeashStateLoad;
@@ -57,45 +54,57 @@ public abstract class LivingEntityMixin extends Entity implements ISilkLeashStat
         super(entityType, level);
     }
 
-    @Inject(at = @At("TAIL"), method = "addAdditionalSaveData")
-    private void onAddAdditionalSaveData(CompoundTag compoundTag, CallbackInfo callbackInfo) {
-        if (!this.level().isClientSide()) {
-            ListTag leashingEntitiesList = new ListTag();
-            for (Entity entity : getLeashingEntities()) {
-                leashingEntitiesList.add(NbtUtils.createUUID(entity.getUUID()));
-            }
-            compoundTag.put("LeashingEntities", leashingEntitiesList);
+    @Unique
+    @SuppressWarnings("ConstantConditions")
+    private LivingEntity cac$asLivingEntity() {
+        return (LivingEntity) (Object) this;
+    }
 
-            ListTag leashedByEntitiesList = new ListTag();
-            for (Entity entity : getLeashedByEntities()) {
-                leashedByEntitiesList.add(NbtUtils.createUUID(entity.getUUID()));
-            }
-            compoundTag.put("LeashedByEntities", leashedByEntitiesList);
+    @Inject(
+            at = @At("TAIL"),
+            method = "addAdditionalSaveData"
+    )
+    private void onAddAdditionalSaveData(ValueOutput output, CallbackInfo ci) {
+        if (!this.level().isClientSide()) {
+            output.store(
+                    "LeashingEntities",
+                    EntityReference.<LivingEntity>codec().listOf(),
+                    this.getLeashingEntities().stream().map(EntityReference::of).filter(Objects::nonNull).toList()
+            );
+            output.store(
+                    "LeashedByEntities",
+                    EntityReference.<LivingEntity>codec().listOf(),
+                    this.getLeashedByEntities().stream().map(EntityReference::of).filter(Objects::nonNull).toList()
+            );
         }
     }
 
-    @Inject(at = @At("TAIL"), method = "readAdditionalSaveData")
-    private void onReadAdditionalSaveData(CompoundTag compoundTag, CallbackInfo callbackInfo) {
+    @Inject(
+            at = @At("TAIL"),
+            method = "readAdditionalSaveData"
+    )
+    private void onReadAdditionalSaveData(ValueInput input, CallbackInfo ci) {
         if (!this.level().isClientSide()) {
-            ListTag leashingEntitiesList = compoundTag.getList("LeashingEntities", 11);
-            for (Tag tag : leashingEntitiesList) {
-                UUID uuid = NbtUtils.loadUUID(tag);
-                this.savedLeashState.first().add(uuid);
-            }
+            this.savedLeashState.first().addAll(input.read(
+                    "LeashingEntities",
+                    EntityReference.<LivingEntity>codec().listOf()
+            ).orElse(List.of()));
 
-            ListTag leashedByEntitiesList = compoundTag.getList("LeashedByEntities", 11);
-            for (Tag tag : leashedByEntitiesList) {
-                UUID uuid = NbtUtils.loadUUID(tag);
-                this.savedLeashState.second().add(uuid);
-            }
+            this.savedLeashState.second().addAll(input.read(
+                    "LeashedByEntities",
+                    EntityReference.<LivingEntity>codec().listOf()
+            ).orElse(List.of()));
 
-            if (!leashingEntitiesList.isEmpty() || !leashedByEntitiesList.isEmpty()) {
+            if (!this.savedLeashState.first().isEmpty() || !this.savedLeashState.second().isEmpty()) {
                 this.needsLeashStateLoad = true;
             }
         }
     }
 
-    @Inject(at = @At("TAIL"), method = "tick")
+    @Inject(
+            at = @At("TAIL"),
+            method = "tick"
+    )
     private void onTick(CallbackInfo callbackInfo) {
         if (!this.level().isClientSide()) {
             if (this.needsLeashStateLoad) {
@@ -105,16 +114,16 @@ public abstract class LivingEntityMixin extends Entity implements ISilkLeashStat
                     Set<LivingEntity> leashingEntities = getLeashingEntities();
                     Set<LivingEntity> leashedByEntities = getLeashedByEntities();
 
-                    for (UUID uuid : this.savedLeashState.first()) {
-                        LivingEntity entity = (LivingEntity) ((ServerLevel) this.level()).getEntity(uuid);
+                    for (EntityReference<LivingEntity> ref : this.savedLeashState.first()) {
+                        LivingEntity entity = ref.getEntity(this.level(), LivingEntity.class);
                         if (entity != null) {
                             leashingEntities.add(entity);
                         }
                     }
                     this.savedLeashState.first().clear();
 
-                    for (UUID uuid : this.savedLeashState.second()) {
-                        LivingEntity entity = (LivingEntity) ((ServerLevel) this.level()).getEntity(uuid);
+                    for (EntityReference<LivingEntity> ref : this.savedLeashState.second()) {
+                        LivingEntity entity = ref.getEntity(this.level(), LivingEntity.class);
                         if (entity != null) {
                             leashedByEntities.add(entity);
                         }
@@ -140,7 +149,7 @@ public abstract class LivingEntityMixin extends Entity implements ISilkLeashStat
 
                     if (distanceSqr > 28.0D) {
                         ISilkLeashState leashedLeashState = (ISilkLeashState) leashedEntity;
-                        leashedLeashState.getLeashedByEntities().remove(this);
+                        leashedLeashState.getLeashedByEntities().remove(this.cac$asLivingEntity());
                         leashedLeashState.sendLeashState();
                         return true;
                     }
@@ -153,37 +162,79 @@ public abstract class LivingEntityMixin extends Entity implements ISilkLeashStat
             int unleashedEntities = entitiesBefore - getLeashingEntities().size();
 
             if (unleashedEntities > 0) {
-                ItemEntity leadEntity = new ItemEntity(this.level(), this.getX(), this.getY(), this.getZ(), new ItemStack(CACItems.SILK_LEAD.get(), unleashedEntities));
+                ItemEntity leadEntity = new ItemEntity(
+                        this.level(),
+                        this.getX(),
+                        this.getY(),
+                        this.getZ(),
+                        new ItemStack(CACItems.SILK_LEAD.get(), unleashedEntities)
+                );
                 this.level().addFreshEntity(leadEntity);
                 this.sendLeashState();
             }
         }
     }
 
-    @Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;broadcastEntityEvent(Lnet/minecraft/world/entity/Entity;B)V", ordinal = 0, shift = At.Shift.BY, by = 1), method = "die")
+    @Inject(
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/level/Level;broadcastEntityEvent(Lnet/minecraft/world/entity/Entity;B)V",
+                    ordinal = 0,
+                    shift = At.Shift.BY,
+                    by = 1
+            ),
+            method = "die"
+    )
     private void onDie(DamageSource source, CallbackInfo callbackInfo) {
         int unleashedStates = 0;
-        unleashedStates += Math.max(0, SilkLeashItem.updateLeashStates((LivingEntity) ((Entity) this), null) - 1);
-        unleashedStates += Math.max(0, SilkLeashItem.updateLeashStates(null, (LivingEntity) ((Entity) this)) - 1);
+        unleashedStates += Math.max(0, SilkLeashItem.updateLeashStates(this.cac$asLivingEntity(), null) - 1);
+        unleashedStates += Math.max(0, SilkLeashItem.updateLeashStates(null, this.cac$asLivingEntity()) - 1);
         if (unleashedStates > 0) {
-            ItemEntity leadEntity = new ItemEntity(this.level(), this.getX(), this.getY(), this.getZ(), new ItemStack(CACItems.SILK_LEAD.get(), unleashedStates));
+            ItemEntity leadEntity = new ItemEntity(
+                    this.level(),
+                    this.getX(),
+                    this.getY(),
+                    this.getZ(),
+                    new ItemStack(CACItems.SILK_LEAD.get(), unleashedStates)
+            );
             this.level().addFreshEntity(leadEntity);
         }
     }
 
-    @Redirect(at = @At(value = "INVOKE", target = "net/minecraft/world/entity/LivingEntity.isInWater()Z"), method = "travel(Lnet/minecraft/world/phys/Vec3;)V")
+    @Redirect(
+            at = @At(
+                    value = "INVOKE",
+                    target = "net/minecraft/world/entity/LivingEntity.isInWater()Z"
+            ),
+            method = {
+                    "shouldTravelInFluid",
+                    "travelInFluid",
+                    "travelFlying(Lnet/minecraft/world/phys/Vec3;FFF)V"
+            }
+    )
     private boolean redirectIsInWater(LivingEntity entity) {
         return this.isInWater() || this.getBlockStateOn().is(CACBlocks.SEA_BUNNY_SLIME_BLOCK.get());
     }
 
-    @ModifyVariable(at = @At(value = "LOAD"), method = "aiStep()V", ordinal = 0)
+    @ModifyVariable(
+            at = @At(value = "LOAD"),
+            method = "aiStep()V",
+            ordinal = 0
+    )
     private boolean modifyWaterFlag(boolean flag) {
         return flag || this.getBlockStateOn().is(CACBlocks.SEA_BUNNY_SLIME_BLOCK.get());
     }
 
-    @ModifyArg(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;moveRelative(FLnet/minecraft/world/phys/Vec3;)V", ordinal = 0))
+    @ModifyArg(
+            method = "travelInWater",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/entity/LivingEntity;moveRelative(FLnet/minecraft/world/phys/Vec3;)V",
+                    ordinal = 0
+            )
+    )
     private float modifySwimSpeed(float original) {
-        return PearlNecklaceItem.getWearing(this)
+        return PearlNecklaceItem.getWearing(this.asLivingEntity())
                 .map(PearlNecklaceItem::getLevel)
                 .map(level -> original + (float) (original * (level * CACCommonConfig.HANDLER.instance().necklace.swimSpeed)))
                 .orElse(original);
@@ -191,14 +242,16 @@ public abstract class LivingEntityMixin extends Entity implements ISilkLeashStat
 
     @Override
     public void sendLeashState() {
-        CACPacketHandler.sendToTrackingAndSelf(this,
+        CACPacketHandler.sendToTrackingAndSelf(
+                this,
                 new ClientboundSilkLeashStatePacket(
                         new ClientboundSilkLeashStatePacket.LeashData(
                                 this.getId(),
                                 new IntArrayList(getLeashingEntities().stream().mapToInt(Entity::getId).toArray()),
                                 new IntArrayList(getLeashedByEntities().stream().mapToInt(Entity::getId).toArray())
                         )
-                ));
+                )
+        );
     }
 
     @Override
@@ -210,5 +263,4 @@ public abstract class LivingEntityMixin extends Entity implements ISilkLeashStat
     public Set<LivingEntity> getLeashedByEntities() {
         return this.leashedByEntities;
     }
-
 }

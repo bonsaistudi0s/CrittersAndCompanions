@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "crittersandcompanions:pearl_necklace_1",
+    "crittersandcompanions:pearl"
+  ],
+  "result": {
+    "count": 1,
+    "id": "crittersandcompanions:pearl_necklace_2"
+  }
+}

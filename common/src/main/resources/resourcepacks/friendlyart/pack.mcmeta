@@ -1,6 +1,7 @@
 {
     "pack": {
         "description": "An arachnophobia-friendly design for the Jumping Spider",
-        "pack_format": 34
+        "min_format": 75,
+        "max_format": 75
     }
 }

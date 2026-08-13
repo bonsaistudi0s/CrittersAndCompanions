@@ -1,14 +1,13 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.world;
 
+import dev.architectury.registry.level.biome.BiomeModifications;
+import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACTags;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.GenerationStep;
-
-import dev.architectury.registry.level.biome.BiomeModifications;
-import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACTags;
 
 public class CACWorldGen {
 

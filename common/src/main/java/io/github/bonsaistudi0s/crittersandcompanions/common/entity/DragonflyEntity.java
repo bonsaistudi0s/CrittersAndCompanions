@@ -1,6 +1,15 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity;
 
+import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.Behaviours;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.TameableBehaviour;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.control.DragonflyMoveControl;
 import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.FlyingAvoidEntityGoal;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.FlyingTamablePanicGoal;
+import io.github.bonsaistudi0s.crittersandcompanions.common.item.DragonflyArmorItem;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.AnimalTags;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACEntities;
+import io.github.bonsaistudi0s.crittersandcompanions.common.util.EntityUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -18,6 +27,7 @@ import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.util.AirAndWaterRandomPos;
 import net.minecraft.world.entity.ai.util.HoverRandomPos;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -27,24 +37,18 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.EnumSet;
-
-import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.Behaviours;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.TameableBehaviour;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.control.DragonflyMoveControl;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.FlyingTamablePanicGoal;
-import io.github.bonsaistudi0s.crittersandcompanions.common.item.DragonflyArmorItem;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.AnimalTags;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACEntities;
-import io.github.bonsaistudi0s.crittersandcompanions.common.util.EntityUtils;
-import software.bernie.geckolib.animatable.GeoAnimatable;
+import org.jspecify.annotations.NonNull;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animatable.manager.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.object.PlayState;
+import software.bernie.geckolib.animation.state.AnimationTest;
 import software.bernie.geckolib.util.GeckoLibUtil;
+
+import java.util.EnumSet;
+import java.util.Objects;
 
 public class DragonflyEntity extends TamableAnimal implements GeoEntity {
 
@@ -66,10 +70,13 @@ public class DragonflyEntity extends TamableAnimal implements GeoEntity {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 4.0D).add(Attributes.ATTACK_DAMAGE, 2.0D).add(Attributes.FLYING_SPEED, 0.25D);
+        return Animal.createAnimalAttributes()
+                .add(Attributes.MAX_HEALTH, 4.0D)
+                .add(Attributes.ATTACK_DAMAGE, 2.0D)
+                .add(Attributes.FLYING_SPEED, 0.25D);
     }
 
-    public static boolean checkDragonflySpawnRules(EntityType<DragonflyEntity> entityType, LevelAccessor levelAccessor, MobSpawnType spawnType, BlockPos blockPos, RandomSource random) {
+    public static boolean checkDragonflySpawnRules(EntityType<DragonflyEntity> entityType, LevelAccessor levelAccessor, EntitySpawnReason spawnType, BlockPos blockPos, RandomSource random) {
         int seaLevel = levelAccessor.getSeaLevel();
         return blockPos.getY() > seaLevel - 10 && blockPos.getY() <= seaLevel + 16 && levelAccessor.getBlockState(blockPos).isAir() && levelAccessor.getRawBrightness(blockPos, 0) > 8;
     }
@@ -91,7 +98,7 @@ public class DragonflyEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    public int getBaseExperienceReward() {
+    protected int getBaseExperienceReward(@NonNull ServerLevel level) {
         return this.random.nextInt(2, 5);
     }
 
@@ -102,7 +109,7 @@ public class DragonflyEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    public float getWalkTargetValue(BlockPos blockPos) {
+    public float getWalkTargetValue(@NonNull BlockPos blockPos) {
         return !this.isTame() && this.level().getBiome(blockPos).is(Biomes.RIVER) ? 10.0F : 5.0F;
     }
 
@@ -112,15 +119,15 @@ public class DragonflyEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(@NonNull ServerLevel level) {
+        super.customServerAiStep(level);
         if (this.isOrderedToSit()) {
             this.setDeltaMovement(this.getDeltaMovement().subtract(0.0D, 0.16D, 0.0D));
         }
     }
 
     @Override
-    public void travel(Vec3 speed) {
+    public void travel(@NonNull Vec3 speed) {
         if (this.isEffectiveAi()) {
             this.moveRelative(this.getSpeed(), speed);
             this.move(MoverType.SELF, this.getDeltaMovement());
@@ -130,27 +137,28 @@ public class DragonflyEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    protected PathNavigation createNavigation(Level level) {
+    protected @NonNull PathNavigation createNavigation(@NonNull Level level) {
         FlyingPathNavigation flyingPathNavigation = new FlyingPathNavigation(this, level);
         flyingPathNavigation.setCanFloat(true);
         return flyingPathNavigation;
     }
 
     @Override
-    public boolean causeFallDamage(float p_147187_, float p_147188_, DamageSource p_147189_) {
+    public boolean causeFallDamage(double fallDistance, float damageMultiplier, @NonNull DamageSource damageSource) {
         return false;
     }
 
     @Override
-    protected void checkFallDamage(double p_20990_, boolean p_20991_, BlockState p_20992_, BlockPos p_20993_) {
+    protected void checkFallDamage(double y, boolean onGround, @NonNull BlockState state, @NonNull BlockPos pos) {
+        super.checkFallDamage(y, onGround, state, pos);
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+    public @NonNull InteractionResult mobInteract(Player player, @NonNull InteractionHand hand) {
         var stack = player.getItemInHand(hand);
 
         if (isTame() && isOwnedBy(player)) {
-            var success = InteractionResult.sidedSuccess(level().isClientSide());
+            var success = InteractionResult.SUCCESS;
 
             if (stack.getItem() instanceof DragonflyArmorItem && getArmor().isEmpty()) {
                 setArmor(stack.copy());
@@ -190,15 +198,15 @@ public class DragonflyEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    public AgeableMob getBreedOffspring(ServerLevel level, AgeableMob mob) {
+    public AgeableMob getBreedOffspring(@NonNull ServerLevel level, @NonNull AgeableMob mob) {
         return null;
     }
 
-    private PlayState predicate(AnimationState<?> event) {
+    private PlayState predicate(AnimationTest<?> animatable) {
         if (this.isInSittingPose()) {
-            event.getController().setAnimation(RawAnimation.begin().thenLoop("dragonfly_sit"));
+            animatable.controller().setAnimation(RawAnimation.begin().thenLoop("dragonfly_sit"));
         } else {
-            event.getController().setAnimation(RawAnimation.begin().thenLoop("dragonfly_fly"));
+            animatable.controller().setAnimation(RawAnimation.begin().thenLoop("dragonfly_fly"));
         }
         return PlayState.CONTINUE;
     }
@@ -213,11 +221,11 @@ public class DragonflyEntity extends TamableAnimal implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<GeoAnimatable>(this, "controller", 0, this::predicate));
+        controllers.add(new AnimationController<>("controller", 0, this::predicate));
     }
 
     @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
+    public @NonNull AnimatableInstanceCache getAnimatableInstanceCache() {
         return cache;
     }
 
@@ -265,7 +273,7 @@ public class DragonflyEntity extends TamableAnimal implements GeoEntity {
             }
 
             var self = (DragonflyEntity) this.mob;
-            var bothOwnedBySamePlayer = this.toAvoid.isTame() && self.isTame() && this.toAvoid.getOwnerUUID() == self.getOwnerUUID();
+            var bothOwnedBySamePlayer = this.toAvoid.isTame() && self.isTame() && Objects.equals(this.toAvoid.getOwnerReference(), self.getOwnerReference());
             return !bothOwnedBySamePlayer;
         }
 

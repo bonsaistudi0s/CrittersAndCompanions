@@ -2,35 +2,86 @@ package io.github.bonsaistudi0s.crittersandcompanions.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-
+import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
+import io.github.bonsaistudi0s.crittersandcompanions.client.model.GrapplingHookModel;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.GrapplingHookEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.NonNull;
 
-import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
-import io.github.bonsaistudi0s.crittersandcompanions.client.model.GrapplingHookModel;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.GrapplingHookEntity;
+public class GrapplingHookRenderer extends EntityRenderer<GrapplingHookEntity, GrapplingHookRenderer.GrapplingHookRenderState> {
 
-public class GrapplingHookRenderer extends EntityRenderer<GrapplingHookEntity> {
     public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(CrittersAndCompanions.createId("grappling_hook"), "main");
-    private static final ResourceLocation TEXTURE = CrittersAndCompanions.createId("textures/entity/grappling_hook.png");
-    private final GrapplingHookModel<GrapplingHookEntity> hookModel;
+    private static final Identifier TEXTURE = CrittersAndCompanions.createId("textures/entity/grappling_hook.png");
+    private final GrapplingHookModel hookModel;
 
     public GrapplingHookRenderer(EntityRendererProvider.Context context) {
         super(context);
-        this.hookModel = new GrapplingHookModel<>(context.bakeLayer(LAYER_LOCATION));
+        this.hookModel = new GrapplingHookModel(context.bakeLayer(LAYER_LOCATION));
     }
 
-    private static void stringVertex(float p_174119_, float p_174120_, float p_174121_, VertexConsumer vertexConsumer, PoseStack.Pose pose, float p_174124_, float p_174125_) {
+    public static class GrapplingHookRenderState extends EntityRenderState {
+        public Vec3 lineOriginOffset = Vec3.ZERO;
+        public boolean isFocused;
+    }
+
+    @Override
+    public @NonNull GrapplingHookRenderState createRenderState() {
+        return new GrapplingHookRenderState();
+    }
+
+    private Vec3 getPlayerHandPos(Player player, float handAngle, float partialTick, GrapplingHookEntity entity) {
+        int i = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
+        if (!player.getMainHandItem().is(entity.getItem().getItem())) {
+            i = -i;
+        }
+
+        if (this.entityRenderDispatcher.options.getCameraType().isFirstPerson() && player == Minecraft.getInstance().player) {
+            double l = 960.0 / this.entityRenderDispatcher.options.fov().get();
+            Vec3 vec3 = this.entityRenderDispatcher.camera.getNearPlane().getPointOnPlane(i * 0.825F, -0.08F).scale(l).yRot(handAngle * 0.5F).xRot(-handAngle * 0.7F);
+            return player.getEyePosition(partialTick).add(vec3);
+        } else {
+            float f = Mth.lerp(partialTick, player.yBodyRotO, player.yBodyRot) * (float) (Math.PI / 180.0);
+            double d = Mth.sin(f);
+            double e = Mth.cos(f);
+            float g = player.getScale();
+            double h = i * 0.35 * g;
+            double j = 0.8 * g;
+            float k = player.isCrouching() ? -0.1875F : 0.0F;
+            return player.getEyePosition(partialTick).add(-e * h - d * j, k - 0.45 * g, -d * h + e * j);
+        }
+    }
+
+    @Override
+    public void extractRenderState(@NonNull GrapplingHookEntity entity, @NonNull GrapplingHookRenderState renderState, float partialTicks) {
+        super.extractRenderState(entity, renderState, partialTicks);
+        Player player = (Player) entity.getOwner();
+        renderState.isFocused = entity.isFocused();
+        
+        if (player == null || !renderState.isFocused) {
+            renderState.lineOriginOffset = Vec3.ZERO;
+        } else {
+            float g = player.getAttackAnim(partialTicks);
+            float h = Mth.sin(Mth.sqrt(g) * (float) Math.PI);
+            Vec3 vec3 = this.getPlayerHandPos(player, h, partialTicks, entity);
+            Vec3 vec32 = entity.getPosition(partialTicks).add(0.0, 0.4, 0.0);
+            renderState.lineOriginOffset = vec3.subtract(vec32);
+        }
+    }
+
+    private static void stringVertex(float p_174119_, float p_174120_, float p_174121_, VertexConsumer vertexConsumer, PoseStack.Pose pose, float p_174124_, float p_174125_, float lineWidth) {
         float f = p_174119_ * p_174124_;
         float f1 = p_174120_ * (p_174124_ * p_174124_ + p_174124_) * 0.5F + 0.25F;
         float f2 = p_174121_ * p_174124_;
@@ -41,71 +92,40 @@ public class GrapplingHookRenderer extends EntityRenderer<GrapplingHookEntity> {
         f3 /= f6;
         f4 /= f6;
         f5 /= f6;
-        vertexConsumer.addVertex(pose.pose(), f, f1, f2).setColor(193, 184, 205, 255).setNormal(pose, f3, f4, f5);
+        vertexConsumer.addVertex(pose, f, f1, f2).setColor(193, 184, 205, 255).setNormal(pose, f3, f4, f5).setLineWidth(lineWidth);
     }
 
-    public void render(GrapplingHookEntity entity, float p_114706_, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
-        Player player = ((Player) entity.getOwner());
-        if (player != null && entity.isFocused()) {
+    @Override
+    public void submit(GrapplingHookRenderState renderState, @NonNull PoseStack poseStack, @NonNull SubmitNodeCollector submitNodeCollector, @NonNull CameraRenderState cameraRenderState) {
+        if (renderState.isFocused) {
             poseStack.pushPose();
 
             poseStack.pushPose();
             poseStack.translate(0.0D, -1.25D, 0.0D);
-            VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.entityCutout(TEXTURE));
-            this.hookModel.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+            submitNodeCollector.submitModel(
+                this.hookModel,
+                renderState,
+                poseStack,
+                RenderTypes.entityCutout(TEXTURE),
+                renderState.lightCoords,
+                OverlayTexture.NO_OVERLAY,
+                renderState.outlineColor,
+                null
+            );
             poseStack.popPose();
 
-            int handOffset = player.getMainArm() == HumanoidArm.RIGHT ? 1 : -1;
-            if (!player.getMainHandItem().is(entity.getItem().getItem())) {
-                handOffset = -handOffset;
-            }
+            float f = (float)renderState.lineOriginOffset.x;
+            float g = (float)renderState.lineOriginOffset.y;
+            float h = (float)renderState.lineOriginOffset.z;
 
-            float f = player.getAttackAnim(partialTicks);
-            float f1 = Mth.sin(Mth.sqrt(f) * (float) Math.PI);
-            float f2 = Mth.lerp(partialTicks, player.yBodyRotO, player.yBodyRot) * ((float) Math.PI / 180F);
-            double d0 = Mth.sin(f2);
-            double d1 = Mth.cos(f2);
-            double d2 = (double) handOffset * 0.35;
-            double d4;
-            double d5;
-            double d6;
-            float f3;
-            if (this.entityRenderDispatcher.options.getCameraType().isFirstPerson() && player == Minecraft.getInstance().player) {
-                double d7 = 960.0D / (double) this.entityRenderDispatcher.options.fov().get().intValue();
-                Vec3 vec3 = this.entityRenderDispatcher.camera.getNearPlane().getPointOnPlane((float) handOffset * 0.825F, -0.08F);
-                vec3 = vec3.scale(d7);
-                vec3 = vec3.yRot(f1 * 0.5F);
-                vec3 = vec3.xRot(-f1 * 0.7F);
-                d4 = Mth.lerp(partialTicks, player.xo, player.getX()) + vec3.x;
-                d5 = Mth.lerp(partialTicks, player.yo, player.getY()) + vec3.y;
-                d6 = Mth.lerp(partialTicks, player.zo, player.getZ()) + vec3.z;
-                f3 = player.getEyeHeight();
-            } else {
-                d4 = Mth.lerp(partialTicks, player.xo, player.getX()) - d1 * d2 - d0 * 0.8D;
-                d5 = player.yo + (double) player.getEyeHeight() + (player.getY() - player.yo) * (double) partialTicks - 0.45D;
-                d6 = Mth.lerp(partialTicks, player.zo, player.getZ()) - d0 * d2 + d1 * 0.8D;
-                f3 = player.isCrouching() ? -0.1875F : 0.0F;
-            }
-
-            double hookPosX = Mth.lerp(partialTicks, entity.xo, entity.getX());
-            double hookPosY = Mth.lerp(partialTicks, entity.yo, entity.getY()) + 0.4D;
-            double hookPosZ = Mth.lerp(partialTicks, entity.zo, entity.getZ());
-            float f4 = (float) (d4 - hookPosX);
-            float f5 = (float) (d5 - hookPosY) + f3;
-            float f6 = (float) (d6 - hookPosZ);
-            VertexConsumer stringVertexConsumer = bufferSource.getBuffer(RenderType.lineStrip());
-            PoseStack.Pose pose = poseStack.last();
-
-            stringVertex(f4, f5, f6, stringVertexConsumer, pose, 0.0F, 1.0F);
-            stringVertex(f4, f5, f6, stringVertexConsumer, pose, 1.0F, 2.0F);
+            float i = Minecraft.getInstance().getWindow().getAppropriateLineWidth();
+            submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.lines(), (pose, vertexConsumer) -> {
+                stringVertex(f, g, h, vertexConsumer, pose, 0.0F, 1.0F, i);
+                stringVertex(f, g, h, vertexConsumer, pose, 1.0F, 2.0F, i);
+            });
 
             poseStack.popPose();
-            super.render(entity, p_114706_, partialTicks, poseStack, bufferSource, packedLight);
         }
-    }
-
-    @Override
-    public ResourceLocation getTextureLocation(GrapplingHookEntity entity) {
-        return TEXTURE;
+        super.submit(renderState, poseStack, submitNodeCollector, cameraRenderState);
     }
 }

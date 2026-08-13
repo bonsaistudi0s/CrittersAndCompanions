@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "crittersandcompanions:item/stag_beetle_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -15658726
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -13940652
+      }
+    ]
+  }
+}

@@ -1,7 +1,19 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.handler;
 
 import com.google.common.collect.Iterables;
-
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.DumboOctopusEntity;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.KoiFishEntity;
+import io.github.bonsaistudi0s.crittersandcompanions.common.extension.IBubbleState;
+import io.github.bonsaistudi0s.crittersandcompanions.common.extension.IGrapplingState;
+import io.github.bonsaistudi0s.crittersandcompanions.common.extension.ISilkLeashState;
+import io.github.bonsaistudi0s.crittersandcompanions.common.item.SilkLeashItem;
+import io.github.bonsaistudi0s.crittersandcompanions.common.network.CACPacketHandler;
+import io.github.bonsaistudi0s.crittersandcompanions.common.network.ClientboundBubbleStatePacket;
+import io.github.bonsaistudi0s.crittersandcompanions.common.network.ClientboundGrapplingStatePacket;
+import io.github.bonsaistudi0s.crittersandcompanions.common.network.ClientboundSilkLeashStatePacket;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACItems;
+import io.github.bonsaistudi0s.crittersandcompanions.common.util.ParticleUtils;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -18,25 +30,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-
 import org.jetbrains.annotations.Nullable;
 
 import java.util.OptionalInt;
 import java.util.Set;
-
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.DumboOctopusEntity;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.KoiFishEntity;
-import io.github.bonsaistudi0s.crittersandcompanions.common.extension.IBubbleState;
-import io.github.bonsaistudi0s.crittersandcompanions.common.extension.IGrapplingState;
-import io.github.bonsaistudi0s.crittersandcompanions.common.extension.ISilkLeashState;
-import io.github.bonsaistudi0s.crittersandcompanions.common.item.SilkLeashItem;
-import io.github.bonsaistudi0s.crittersandcompanions.common.network.CACPacketHandler;
-import io.github.bonsaistudi0s.crittersandcompanions.common.network.ClientboundBubbleStatePacket;
-import io.github.bonsaistudi0s.crittersandcompanions.common.network.ClientboundGrapplingStatePacket;
-import io.github.bonsaistudi0s.crittersandcompanions.common.network.ClientboundSilkLeashStatePacket;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACItems;
-import io.github.bonsaistudi0s.crittersandcompanions.common.util.ParticleUtils;
-import it.unimi.dsi.fastutil.ints.IntArrayList;
 
 public class PlayerHandler {
 
@@ -73,14 +70,14 @@ public class PlayerHandler {
                     entityLeashState.sendLeashState();
                 }
 
-                return InteractionResult.sidedSuccess(isClient);
+                return InteractionResult.SUCCESS;
             }
         } else {
             LivingEntity uniqueLeash = Iterables.getFirst(playerLeashingEntities, null);
 
             if (uniqueLeash != null && SilkLeashItem.updateLeashStates(uniqueLeash, entity) != 0) {
                 SilkLeashItem.updateLeashStates(context.getPlayer(), null);
-                return InteractionResult.sidedSuccess(isClient);
+                return InteractionResult.SUCCESS;
             }
         }
 

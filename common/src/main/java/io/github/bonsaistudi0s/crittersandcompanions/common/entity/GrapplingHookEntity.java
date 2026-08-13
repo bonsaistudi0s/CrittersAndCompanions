@@ -1,9 +1,15 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.config.CACCommonConfig;
+import io.github.bonsaistudi0s.crittersandcompanions.common.extension.IGrapplingState;
+import io.github.bonsaistudi0s.crittersandcompanions.common.network.CACPacketHandler;
+import io.github.bonsaistudi0s.crittersandcompanions.common.network.ClientboundGrapplingStatePacket;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACEntities;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACItems;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -12,13 +18,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.OptionalInt;
-
-import io.github.bonsaistudi0s.crittersandcompanions.common.config.CACCommonConfig;
-import io.github.bonsaistudi0s.crittersandcompanions.common.extension.IGrapplingState;
-import io.github.bonsaistudi0s.crittersandcompanions.common.network.CACPacketHandler;
-import io.github.bonsaistudi0s.crittersandcompanions.common.network.ClientboundGrapplingStatePacket;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACEntities;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACItems;
 
 public class GrapplingHookEntity extends ThrowableItemProjectile {
     protected boolean isStick;
@@ -31,7 +30,7 @@ public class GrapplingHookEntity extends ThrowableItemProjectile {
 
     public GrapplingHookEntity(Player owner, ItemStack ownerStack, Level level) {
         this(CACEntities.GRAPPLING_HOOK.get(), level);
-        this.moveTo(owner.getX(), owner.getEyeY(), owner.getZ(), owner.getYHeadRot(), owner.getXRot());
+        this.snapTo(owner.getX(), owner.getEyeY(), owner.getZ(), owner.getYHeadRot(), owner.getXRot());
         this.setOwner(owner);
         this.setItem(ownerStack);
     }
@@ -39,6 +38,11 @@ public class GrapplingHookEntity extends ThrowableItemProjectile {
     @Override
     protected Item getDefaultItem() {
         return CACItems.GRAPPLING_HOOK.get();
+    }
+
+    @Override
+    protected double getDefaultGravity() {
+        return this.isStick ? 0.0D : super.getDefaultGravity();
     }
 
     @Override
@@ -152,7 +156,7 @@ public class GrapplingHookEntity extends ThrowableItemProjectile {
                 }
             }
 
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 discard();
             }
         }

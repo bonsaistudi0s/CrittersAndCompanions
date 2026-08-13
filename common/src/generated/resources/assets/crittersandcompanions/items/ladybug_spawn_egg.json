@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "crittersandcompanions:item/ladybug_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -2215901
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -15269118
+      }
+    ]
+  }
+}

@@ -1,5 +1,16 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.base.AgeableWaterAnimal;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.BabyHealthPenaltyBehaviour;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.Behaviours;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.ClimbingBehaviour;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.VariantBehaviour;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.control.NoJumpControl;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.control.SeaBunnyMoveControl;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.AnimalTags;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACEntities;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACItems;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -16,9 +27,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
@@ -28,6 +38,7 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
 import net.minecraft.world.entity.ai.util.GoalUtils;
 import net.minecraft.world.entity.ai.util.RandomPos;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Bucketable;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -36,27 +47,22 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
-
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.base.AgeableWaterAnimal;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.BabyHealthPenaltyBehaviour;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.Behaviours;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.ClimbingBehaviour;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.VariantBehaviour;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.control.NoJumpControl;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.control.SeaBunnyMoveControl;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.AnimalTags;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACEntities;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACItems;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACSounds;
+import io.github.bonsaistudi0s.crittersandcompanions.common.util.EntityUtils;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.*;
+import software.bernie.geckolib.animatable.manager.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.object.PlayState;
+import software.bernie.geckolib.animation.state.AnimationTest;
 import software.bernie.geckolib.util.GeckoLibUtil;
-
 
 public class SeaBunnyEntity extends AgeableWaterAnimal implements Bucketable, GeoEntity {
 
@@ -76,7 +82,9 @@ public class SeaBunnyEntity extends AgeableWaterAnimal implements Bucketable, Ge
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 8.0D).add(Attributes.MOVEMENT_SPEED, 0.08D);
+        return Animal.createAnimalAttributes()
+                .add(Attributes.MAX_HEALTH, 8.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.08D);
     }
 
     @Override
@@ -97,8 +105,8 @@ public class SeaBunnyEntity extends AgeableWaterAnimal implements Bucketable, Ge
     }
 
     @Override
-    public @Nullable SeaBunnyEntity getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        var baby = CACEntities.SEA_BUNNY.get().create(level);
+    public @Nullable SeaBunnyEntity getBreedOffspring(@NonNull ServerLevel level, @NonNull AgeableMob otherParent) {
+        var baby = CACEntities.SEA_BUNNY.get().create(level, EntitySpawnReason.BREEDING);
         if (baby == null) {
             return null;
         }
@@ -111,7 +119,7 @@ public class SeaBunnyEntity extends AgeableWaterAnimal implements Bucketable, Ge
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(SynchedEntityData.@NonNull Builder builder) {
         super.defineSynchedData(builder);
         builder.define(FROM_BUCKET, false);
     }
@@ -126,19 +134,19 @@ public class SeaBunnyEntity extends AgeableWaterAnimal implements Bucketable, Ge
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
-        compound.putBoolean("FromBucket", this.fromBucket());
+    protected void addAdditionalSaveData(@NonNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("FromBucket", this.fromBucket());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
-        this.setFromBucket(compound.getBoolean("FromBucket"));
+    protected void readAdditionalSaveData(@NonNull ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setFromBucket(input.getBooleanOr("FromBucket", false));
     }
 
     @Override
-    public int getBaseExperienceReward() {
+    protected int getBaseExperienceReward(@NonNull ServerLevel level) {
         return this.random.nextInt(2, 5);
     }
 
@@ -148,8 +156,8 @@ public class SeaBunnyEntity extends AgeableWaterAnimal implements Bucketable, Ge
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(@NonNull ServerLevel level) {
+        super.customServerAiStep(level);
         if (this.harvestCooldown > 0) {
             this.harvestCooldown--;
         }
@@ -166,22 +174,22 @@ public class SeaBunnyEntity extends AgeableWaterAnimal implements Bucketable, Ge
     }
 
     @Override
-    public void saveToBucketTag(ItemStack bucketStack) {
+    public void saveToBucketTag(@NonNull ItemStack bucketStack) {
         Bucketable.saveDefaultDataToBucketTag(this, bucketStack);
     }
 
     @Override
-    public void loadFromBucketTag(CompoundTag bucketCompound) {
+    public void loadFromBucketTag(@NonNull CompoundTag bucketCompound) {
         Bucketable.loadDefaultDataFromBucketTag(this, bucketCompound);
     }
 
     @Override
-    public ItemStack getBucketItemStack() {
+    public @NonNull ItemStack getBucketItemStack() {
         return new ItemStack(CACItems.SEA_BUNNY_BUCKET.get());
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(@NonNull DamageSource damageSource) {
         return CACSounds.SEA_BUNNY_HURT.get();
     }
 
@@ -191,7 +199,7 @@ public class SeaBunnyEntity extends AgeableWaterAnimal implements Bucketable, Ge
     }
 
     @Override
-    public SoundEvent getPickupSound() {
+    public @NonNull SoundEvent getPickupSound() {
         return SoundEvents.BUCKET_FILL_AXOLOTL;
     }
 
@@ -200,12 +208,12 @@ public class SeaBunnyEntity extends AgeableWaterAnimal implements Bucketable, Ge
     }
 
     @Override
-    protected PathNavigation createNavigation(Level level) {
+    protected @NonNull PathNavigation createNavigation(@NonNull Level level) {
         return new WallClimberNavigation(this, level);
     }
 
     @Override
-    public float getWalkTargetValue(BlockPos blockPos) {
+    public float getWalkTargetValue(@NonNull BlockPos blockPos) {
         return this.level().getBlockState(blockPos).getFluidState().isEmpty() ? 1.0F : 5.0F;
     }
 
@@ -215,7 +223,7 @@ public class SeaBunnyEntity extends AgeableWaterAnimal implements Bucketable, Ge
     }
 
     @Override
-    public @NotNull InteractionResult mobInteract(Player player, InteractionHand hand) {
+    public @NotNull InteractionResult mobInteract(Player player, @NonNull InteractionHand hand) {
         ItemStack handStack = player.getItemInHand(hand);
         if (handStack.is(Items.BUCKET) || handStack.is(Items.WATER_BUCKET)) {
             return Bucketable.bucketMobPickup(player, hand, this).orElse(super.mobInteract(player, hand));
@@ -229,21 +237,21 @@ public class SeaBunnyEntity extends AgeableWaterAnimal implements Bucketable, Ge
                     player.drop(new ItemStack(CACItems.SEA_BUNNY_SLIME_BOTTLE.get()), false);
                 }
                 this.harvestCooldown = 6000;
-                return InteractionResult.sidedSuccess(this.level().isClientSide());
+                return InteractionResult.SUCCESS;
             }
         }
         return super.mobInteract(player, hand);
     }
 
-    private PlayState predicate(AnimationState<?> event) {
+    private PlayState predicate(AnimationTest<?> animatable) {
         if (this.isBaby()) {
             return PlayState.CONTINUE;
         }
 
-        if (this.getSpeed() > 0.03F) {
-            event.getController().setAnimation(RawAnimation.begin().thenLoop("sea_bunny_move"));
+        if (EntityUtils.isMoving(this, 0.00002)) {
+            animatable.controller().setAnimation(RawAnimation.begin().thenLoop("sea_bunny_move"));
         } else {
-            event.getController().setAnimation(RawAnimation.begin().thenLoop("sea_bunny"));
+            animatable.controller().setAnimation(RawAnimation.begin().thenLoop("sea_bunny"));
         }
 
         return PlayState.CONTINUE;
@@ -251,15 +259,20 @@ public class SeaBunnyEntity extends AgeableWaterAnimal implements Bucketable, Ge
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "controller", 0, this::predicate));
+        controllers.add(new AnimationController<>("controller", 4, this::predicate));
     }
 
     @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
+    public @NonNull AnimatableInstanceCache getAnimatableInstanceCache() {
         return cache;
     }
 
-    public static boolean checkSeaBunnySpawnRules(EntityType<SeaBunnyEntity> entityType, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
+    @Override
+    public float getAgeScale() {
+        return 1.0F;
+    }
+
+    public static boolean checkSeaBunnySpawnRules(EntityType<SeaBunnyEntity> entityType, LevelAccessor level, EntitySpawnReason spawnType, BlockPos pos, RandomSource random) {
         int i = level.getSeaLevel();
         int j = i - 13;
         return pos.getY() >= j && pos.getY() <= i && level.getFluidState(pos).is(FluidTags.WATER) && level.getBlockState(pos.above()).is(
@@ -276,7 +289,7 @@ public class SeaBunnyEntity extends AgeableWaterAnimal implements Bucketable, Ge
             Vec3 randomPos = RandomPos.generateRandomPos(this.mob, () -> {
                 BlockPos dirPos = RandomPos.generateRandomDirection(this.mob.getRandom(), 2, 2);
                 BlockPos dirRandomPos = RandomPos.generateRandomPosTowardDirection(this.mob, 2, this.mob.getRandom(), dirPos);
-                BlockPos finalPos = RandomPos.moveUpOutOfSolid(dirRandomPos, this.mob.level().getMaxBuildHeight(), (blockPos) -> GoalUtils.isSolid(this.mob, blockPos));
+                BlockPos finalPos = RandomPos.moveUpOutOfSolid(dirRandomPos, this.mob.level().getMaxY(), (blockPos) -> GoalUtils.isSolid(this.mob, blockPos));
                 return this.mob.level().getBlockState(finalPos).getFluidState().isEmpty() ? null : finalPos;
             });
             return randomPos;

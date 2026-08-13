@@ -1,6 +1,7 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour;
 
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class SlimeHarvestBehaviour implements Behaviour {
 
@@ -20,13 +21,13 @@ public class SlimeHarvestBehaviour implements Behaviour {
     }
 
     @Override
-    public void save(CompoundTag nbt) {
-        nbt.putInt(TAG_COOLDOWN, cooldown);
+    public void save(ValueOutput output) {
+        output.putInt(TAG_COOLDOWN, cooldown);
     }
 
     @Override
-    public void read(CompoundTag nbt) {
-        cooldown = nbt.getInt(TAG_COOLDOWN);
+    public void read(ValueInput input) {
+        cooldown = input.getIntOr(TAG_COOLDOWN, 0);
     }
 
     public boolean isReady() {

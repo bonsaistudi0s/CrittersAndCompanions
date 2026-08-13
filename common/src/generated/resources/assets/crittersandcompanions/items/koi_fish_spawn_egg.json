@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "crittersandcompanions:item/koi_fish_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -791315
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -306399
+      }
+    ]
+  }
+}

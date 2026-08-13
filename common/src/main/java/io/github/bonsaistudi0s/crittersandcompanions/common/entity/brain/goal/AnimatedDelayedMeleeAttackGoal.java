@@ -1,5 +1,6 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
@@ -7,10 +8,9 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.pathfinder.Path;
+import software.bernie.geckolib.animatable.GeoEntity;
 
 import java.util.EnumSet;
-
-import software.bernie.geckolib.animatable.GeoEntity;
 
 public class AnimatedDelayedMeleeAttackGoal<T extends PathfinderMob & GeoEntity> extends Goal {
 
@@ -66,17 +66,15 @@ public class AnimatedDelayedMeleeAttackGoal<T extends PathfinderMob & GeoEntity>
 
     @Override
     public boolean canContinueToUse() {
-        LivingEntity target = this.mob.getTarget();
-        if (target == null) {
+        LivingEntity livingEntity = this.mob.getTarget();
+        if (livingEntity == null) {
             return false;
-        } else if (!target.isAlive()) {
+        } else if (!livingEntity.isAlive()) {
             return false;
         } else if (!this.followingTargetEvenIfNotSeen) {
             return !this.mob.getNavigation().isDone();
-        } else if (!this.mob.isWithinRestriction(target.blockPosition())) {
-            return false;
         } else {
-            return !(target instanceof Player) || !target.isSpectator() && !((Player)target).isCreative();
+            return this.mob.isWithinHome(livingEntity.blockPosition()) && !(livingEntity instanceof Player player && (player.isSpectator() || player.isCreative()));
         }
     }
 
@@ -117,8 +115,9 @@ public class AnimatedDelayedMeleeAttackGoal<T extends PathfinderMob & GeoEntity>
                 this.ticksUntilWindUpComplete--;
 
                 if (this.ticksUntilWindUpComplete <= 0) {
-                    if (this.mob.isWithinMeleeAttackRange(livingEntity) && this.mob.getSensing().hasLineOfSight(livingEntity)) {
-                        this.mob.doHurtTarget(livingEntity);
+                    if (this.mob.level() instanceof ServerLevel serverLevel && this.mob.isWithinMeleeAttackRange(
+                            livingEntity) && this.mob.getSensing().hasLineOfSight(livingEntity)) {
+                        this.mob.doHurtTarget(serverLevel, livingEntity);
                     }
 
                     this.resetAttackCooldown();
@@ -129,15 +128,19 @@ public class AnimatedDelayedMeleeAttackGoal<T extends PathfinderMob & GeoEntity>
             }
 
             this.ticksUntilNextPathRecalculation = Math.max(this.ticksUntilNextPathRecalculation - 1, 0);
-            if ((this.followingTargetEvenIfNotSeen || this.mob.getSensing().hasLineOfSight(livingEntity)) && this.ticksUntilNextPathRecalculation <= 0 && (this.pathedTargetX == (double)0.0F && this.pathedTargetY == (double)0.0F && this.pathedTargetZ == (double)0.0F || livingEntity.distanceToSqr(this.pathedTargetX, this.pathedTargetY, this.pathedTargetZ) >= (double)1.0F || this.mob.getRandom().nextFloat() < 0.05F)) {
+            if ((this.followingTargetEvenIfNotSeen || this.mob.getSensing().hasLineOfSight(livingEntity)) && this.ticksUntilNextPathRecalculation <= 0 && (this.pathedTargetX == (double) 0.0F && this.pathedTargetY == (double) 0.0F && this.pathedTargetZ == (double) 0.0F || livingEntity.distanceToSqr(
+                    this.pathedTargetX,
+                    this.pathedTargetY,
+                    this.pathedTargetZ
+            ) >= (double) 1.0F || this.mob.getRandom().nextFloat() < 0.05F)) {
                 this.pathedTargetX = livingEntity.getX();
                 this.pathedTargetY = livingEntity.getY();
                 this.pathedTargetZ = livingEntity.getZ();
                 this.ticksUntilNextPathRecalculation = 4 + this.mob.getRandom().nextInt(7);
                 double targetDistanceSqr = this.mob.distanceToSqr(livingEntity);
-                if (targetDistanceSqr > (double)1024.0F) {
+                if (targetDistanceSqr > (double) 1024.0F) {
                     this.ticksUntilNextPathRecalculation += 10;
-                } else if (targetDistanceSqr > (double)256.0F) {
+                } else if (targetDistanceSqr > (double) 256.0F) {
                     this.ticksUntilNextPathRecalculation += 5;
                 }
 
@@ -172,7 +175,8 @@ public class AnimatedDelayedMeleeAttackGoal<T extends PathfinderMob & GeoEntity>
     }
 
     protected boolean canPerformAttack(LivingEntity target) {
-        return this.isTimeToAttack() && this.mob.isWithinMeleeAttackRange(target) && this.mob.getSensing().hasLineOfSight(target);
+        return this.isTimeToAttack() && this.mob.isWithinMeleeAttackRange(target) && this.mob.getSensing().hasLineOfSight(
+                target);
     }
 
     protected int getTicksUntilNextAttack() {

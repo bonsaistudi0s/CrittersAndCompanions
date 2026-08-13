@@ -1,8 +1,7 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal;
 
-import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
-
 import io.github.bonsaistudi0s.crittersandcompanions.common.entity.OtterEntity;
+import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 
 public class OtterRandomStrollGoal extends RandomStrollGoal {
     private final OtterEntity otter;

@@ -1,45 +1,39 @@
 package io.github.bonsaistudi0s.crittersandcompanions.client.renderer.geo.entity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
-
-import org.jetbrains.annotations.Nullable;
-
+import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
 import io.github.bonsaistudi0s.crittersandcompanions.common.entity.DragonflyEntity;
 import io.github.bonsaistudi0s.crittersandcompanions.common.item.DragonflyArmorItem;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.renderer.GeoRenderer;
-import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
+import software.bernie.geckolib.constant.dataticket.DataTicket;
+import software.bernie.geckolib.renderer.base.GeoRenderState;
+import software.bernie.geckolib.renderer.base.GeoRenderer;
+import software.bernie.geckolib.renderer.layer.builtin.TextureLayerGeoLayer;
 
-public class DragonflyArmorLayer extends GeoRenderLayer<DragonflyEntity> {
+public class DragonflyArmorLayer<R extends GeoRenderState> extends TextureLayerGeoLayer<DragonflyEntity, Void, R> {
 
-    public DragonflyArmorLayer(GeoRenderer<DragonflyEntity> renderer) {
-        super(renderer);
+    private static final DataTicket<Identifier> TEXTURE_TICKET = DataTicket.create("dragonfly_armor_texture", Identifier.class);
+
+    public DragonflyArmorLayer(GeoRenderer<DragonflyEntity, Void, R> renderer) {
+        super(renderer, CrittersAndCompanions.createId("dragonfly_armor_fallback"));
     }
 
     @Override
-    @Nullable
-    protected ResourceLocation getTextureResource(DragonflyEntity animatable) {
+    public void addRenderData(DragonflyEntity animatable, @Nullable Void relatedObject, @NonNull R renderState, float partialTick) {
         if (animatable.getArmor().getItem() instanceof DragonflyArmorItem item) {
-            return item.getTexture();
+            renderState.addGeckolibData(TEXTURE_TICKET, item.getTexture());
         }
-        return null;
     }
 
     @Override
-    public void render(PoseStack poseStack, DragonflyEntity animatable, BakedGeoModel bakedModel, @Nullable RenderType renderType, MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
-        var texture = getTextureResource(animatable);
+    protected @Nullable RenderType getRenderType(R renderState) {
+        var texture = renderState.getGeckolibData(TEXTURE_TICKET);
         if (texture == null) {
-            return;
+            return null;
         }
-
-        renderType = RenderType.entityCutoutNoCull(texture);
-        buffer = bufferSource.getBuffer(renderType);
-        var color = getRenderer().getRenderColor(animatable, partialTick, packedLight).argbInt();
-        getRenderer().reRender(bakedModel, poseStack, bufferSource, animatable, renderType, buffer, partialTick, packedLight, packedOverlay, color);
+        return RenderTypes.entityCutoutNoCull(texture);
     }
 }

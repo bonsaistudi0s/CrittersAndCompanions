@@ -1,5 +1,12 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.Behaviours;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.VariantBehaviour;
+import io.github.bonsaistudi0s.crittersandcompanions.common.extension.IBubbleState;
+import io.github.bonsaistudi0s.crittersandcompanions.common.network.CACPacketHandler;
+import io.github.bonsaistudi0s.crittersandcompanions.common.network.ClientboundBubbleStatePacket;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACItems;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -12,7 +19,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -22,32 +28,32 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.Bucketable;
-import net.minecraft.world.entity.animal.WaterAnimal;
+import net.minecraft.world.entity.animal.fish.WaterAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
-
 import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.NonNull;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animatable.manager.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.object.PlayState;
+import software.bernie.geckolib.animation.state.AnimationTest;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.EnumSet;
 import java.util.OptionalInt;
 
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.Behaviours;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.VariantBehaviour;
-import io.github.bonsaistudi0s.crittersandcompanions.common.extension.IBubbleState;
-import io.github.bonsaistudi0s.crittersandcompanions.common.network.CACPacketHandler;
-import io.github.bonsaistudi0s.crittersandcompanions.common.network.ClientboundBubbleStatePacket;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACItems;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACSounds;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.util.GeckoLibUtil;
-
 public class DumboOctopusEntity extends WaterAnimal implements GeoEntity, Bucketable {
+
     private static final EntityDataAccessor<Boolean> RESTING = SynchedEntityData.defineId(DumboOctopusEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(DumboOctopusEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> FROM_BUCKET = SynchedEntityData.defineId(DumboOctopusEntity.class, EntityDataSerializers.BOOLEAN);
@@ -69,7 +75,9 @@ public class DumboOctopusEntity extends WaterAnimal implements GeoEntity, Bucket
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 14.0D).add(Attributes.MOVEMENT_SPEED, 0.06D);
+        return Animal.createAnimalAttributes()
+                .add(Attributes.MAX_HEALTH, 14.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.06D);
     }
 
     @Override
@@ -83,7 +91,7 @@ public class DumboOctopusEntity extends WaterAnimal implements GeoEntity, Bucket
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(SynchedEntityData.@NonNull Builder builder) {
         super.defineSynchedData(builder);
         builder.define(RESTING, false);
         builder.define(FROM_BUCKET, false);
@@ -97,17 +105,17 @@ public class DumboOctopusEntity extends WaterAnimal implements GeoEntity, Bucket
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
-        compound.putBoolean("Resting", this.isResting());
-        compound.putBoolean("FromBucket", this.fromBucket());
+    protected void addAdditionalSaveData(@NonNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("Resting", this.isResting());
+        output.putBoolean("FromBucket", this.fromBucket());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
-        this.setResting(compound.getBoolean("Resting"));
-        this.setFromBucket(compound.getBoolean("FromBucket"));
+    protected void readAdditionalSaveData(@NonNull ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setResting(input.getBooleanOr("Resting", false));
+        this.setFromBucket(input.getBooleanOr("FromBucket", false));
     }
 
     @Override
@@ -121,22 +129,22 @@ public class DumboOctopusEntity extends WaterAnimal implements GeoEntity, Bucket
     }
 
     @Override
-    public void saveToBucketTag(ItemStack bucketStack) {
+    public void saveToBucketTag(@NonNull ItemStack bucketStack) {
         Bucketable.saveDefaultDataToBucketTag(this, bucketStack);
     }
 
     @Override
-    public void loadFromBucketTag(CompoundTag bucketCompound) {
+    public void loadFromBucketTag(@NonNull CompoundTag bucketCompound) {
         Bucketable.loadDefaultDataFromBucketTag(this, bucketCompound);
     }
 
     @Override
-    public ItemStack getBucketItemStack() {
+    public @NonNull ItemStack getBucketItemStack() {
         return new ItemStack(CACItems.DUMBO_OCTOPUS_BUCKET.get());
     }
 
     @Override
-    public SoundEvent getPickupSound() {
+    public @NonNull SoundEvent getPickupSound() {
         return SoundEvents.BUCKET_FILL_AXOLOTL;
     }
 
@@ -161,12 +169,12 @@ public class DumboOctopusEntity extends WaterAnimal implements GeoEntity, Bucket
     }
 
     @Override
-    protected PathNavigation createNavigation(Level level) {
+    protected @NonNull PathNavigation createNavigation(@NonNull Level level) {
         return new WaterBoundPathNavigation(this, level);
     }
 
     @Override
-    public void travel(Vec3 speed) {
+    public void travel(@NonNull Vec3 speed) {
         if (this.isEffectiveAi() && this.isInWater()) {
             this.moveRelative(this.getSpeed(), speed);
             this.move(MoverType.SELF, this.getDeltaMovement());
@@ -177,17 +185,17 @@ public class DumboOctopusEntity extends WaterAnimal implements GeoEntity, Bucket
     }
 
     @Override
-    protected InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
+    protected @NonNull InteractionResult mobInteract(@NonNull Player player, @NonNull InteractionHand interactionHand) {
         return Bucketable.bucketMobPickup(player, interactionHand, this).orElse(super.mobInteract(player, interactionHand));
     }
 
-    private PlayState predicate(AnimationState<?> event) {
+    private PlayState predicate(AnimationTest<?> event) {
         if (this.isResting()) {
-            event.getController().setAnimation(RawAnimation.begin().thenLoop("dumbo_octopus_idle"));
+            event.controller().setAnimation(RawAnimation.begin().thenLoop("dumbo_octopus_idle"));
         } else if (this.isInWater()) {
-            event.getController().setAnimation(RawAnimation.begin().thenLoop("dumbo_octopus_swim"));
+            event.controller().setAnimation(RawAnimation.begin().thenLoop("dumbo_octopus_swim"));
         } else {
-            event.getController().setAnimation(RawAnimation.begin().thenLoop("dumbo_octopus_on_land"));
+            event.controller().setAnimation(RawAnimation.begin().thenLoop("dumbo_octopus_on_land"));
         }
         return PlayState.CONTINUE;
     }
@@ -217,11 +225,11 @@ public class DumboOctopusEntity extends WaterAnimal implements GeoEntity, Bucket
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "controller", 4, this::predicate));
+        controllers.add(new AnimationController<>("controller", 4, this::predicate));
     }
 
     @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
+    public @NonNull AnimatableInstanceCache getAnimatableInstanceCache() {
         return cache;
     }
 

@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "crittersandcompanions:item/leaf_insect_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -2435979
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -12817356
+      }
+    ]
+  }
+}

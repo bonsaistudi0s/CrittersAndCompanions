@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "crittersandcompanions:item/jumping_spider_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -13362914
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -7971021
+      }
+    ]
+  }
+}

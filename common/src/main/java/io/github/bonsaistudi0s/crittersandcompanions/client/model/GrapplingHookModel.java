@@ -1,19 +1,17 @@
 package io.github.bonsaistudi0s.crittersandcompanions.client.model;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-
+import io.github.bonsaistudi0s.crittersandcompanions.client.renderer.GrapplingHookRenderer.GrapplingHookRenderState;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.GrapplingHookEntity;
+public class GrapplingHookModel extends EntityModel<GrapplingHookRenderState> {
 
-public class GrapplingHookModel<T extends GrapplingHookEntity> extends EntityModel<T> {
     private final ModelPart hook;
 
     public GrapplingHookModel(ModelPart root) {
+        super(root);
         this.hook = root.getChild("hook");
     }
 
@@ -27,12 +25,6 @@ public class GrapplingHookModel<T extends GrapplingHookEntity> extends EntityMod
     }
 
     @Override
-    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void setupAnim(GrapplingHookRenderState renderState) {
     }
-
-    @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
-        hook.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-    }
-    
 }

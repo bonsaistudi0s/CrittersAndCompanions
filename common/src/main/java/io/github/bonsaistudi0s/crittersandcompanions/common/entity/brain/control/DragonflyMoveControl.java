@@ -1,10 +1,9 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.control;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.DragonflyEntity;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
-
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.DragonflyEntity;
 
 public class DragonflyMoveControl extends FlyingMoveControl {
     public DragonflyMoveControl(DragonflyEntity dragonfly) {

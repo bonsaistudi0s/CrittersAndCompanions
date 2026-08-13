@@ -75,17 +75,22 @@ dependencies {
 
 loom {
     runs {
-        create("data") {
-            data()
+        create("clientData") {
+            clientData()
             programArgs("--all", "--mod", project.rootProject.mod_id)
             programArgs("--output", project(":common").file("src/generated/resources").absolutePath)
             programArgs("--existing", project(":common").file("src/main/resources").absolutePath)
-            programArg("datagen")
+        }
+        create("serverData") {
+            serverData()
+            programArgs("--all", "--mod", project.rootProject.mod_id)
+            programArgs("--output", project(":common").file("src/generated/resources").absolutePath)
+            programArgs("--existing", project(":common").file("src/main/resources").absolutePath)
         }
     }
 
     accessWidenerPath = project(":common").loom.accessWidenerPath
-    
+
     interfaceInjection {
         enableDependencyInterfaceInjection = false
     }

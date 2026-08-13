@@ -14,6 +14,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Ghast;
@@ -25,6 +26,7 @@ import net.minecraft.world.phys.AABB;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 import io.github.bonsaistudi0s.crittersandcompanions.common.entity.animation.BugAnimations;
 import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.*;
@@ -36,10 +38,10 @@ import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACSounds;
 import io.github.bonsaistudi0s.crittersandcompanions.common.util.EntityUtils;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animatable.manager.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.state.AnimationTest;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 
@@ -84,7 +86,7 @@ public class StagBeetleEntity extends TamableAnimal implements GeoEntity {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes()
+        return Animal.createAnimalAttributes()
                 .add(Attributes.MAX_HEALTH, 10.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.26D)
                 .add(Attributes.ATTACK_DAMAGE, 4.0D)
@@ -92,7 +94,7 @@ public class StagBeetleEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    public boolean wantsToAttack(LivingEntity target, LivingEntity owner) {
+    public boolean wantsToAttack(@NonNull LivingEntity target, @NonNull LivingEntity owner) {
         if (target instanceof Creeper || target instanceof Ghast || target instanceof ArmorStand) {
             return false;
         }
@@ -105,8 +107,8 @@ public class StagBeetleEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    public boolean isInvulnerableTo(DamageSource source) {
-        return source.is(DamageTypeTags.IS_PROJECTILE) || super.isInvulnerableTo(source);
+    public boolean isInvulnerableTo(@NonNull ServerLevel level, @NonNull DamageSource damageSource) {
+        return damageSource.is(DamageTypeTags.IS_PROJECTILE) || super.isInvulnerableTo(level, damageSource);
     }
 
     @Override
@@ -119,8 +121,8 @@ public class StagBeetleEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    public @Nullable StagBeetleEntity getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        var baby = CACEntities.STAG_BEETLE.get().create(level);
+    public @Nullable StagBeetleEntity getBreedOffspring(@NonNull ServerLevel level, @NonNull AgeableMob otherParent) {
+        var baby = CACEntities.STAG_BEETLE.get().create(level, EntitySpawnReason.BREEDING);
         if (baby == null) {
             return null;
         }
@@ -130,7 +132,7 @@ public class StagBeetleEntity extends TamableAnimal implements GeoEntity {
         }
 
         if (isTame()) {
-            baby.setOwnerUUID(getOwnerUUID());
+            baby.setOwnerReference(getOwnerReference());
             baby.setTame(true, true);
         }
 
@@ -143,7 +145,7 @@ public class StagBeetleEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
+    public @NonNull AnimatableInstanceCache getAnimatableInstanceCache() {
         return cache;
     }
 
@@ -153,8 +155,8 @@ public class StagBeetleEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    protected @NotNull AABB getAttackBoundingBox() {
-        return super.getAttackBoundingBox().inflate(1.0D, 0.0D, 1.0D);
+    protected @NonNull AABB getAttackBoundingBox(double range) {
+        return super.getAttackBoundingBox(range).inflate(1.0D, 0.0D, 1.0D);
     }
 
     @Override
@@ -174,9 +176,13 @@ public class StagBeetleEntity extends TamableAnimal implements GeoEntity {
         this.setDeltaMovement(0.0D, this.getDeltaMovement().y, 0.0D);
     }
 
+    @Override
+    public float getAgeScale() {
+        return 1.0F;
+    }
+
     private static class StagBeetleAnimations extends BugAnimations<StagBeetleEntity> {
 
-        private static final RawAnimation HIT = RawAnimation.begin().thenPlay("hit");
         private static final RawAnimation DEATH = RawAnimation.begin().thenPlay("death");
 
         public StagBeetleAnimations(Behaviours behaviours) {
@@ -184,13 +190,12 @@ public class StagBeetleEntity extends TamableAnimal implements GeoEntity {
         }
 
         public static AnimationController<StagBeetleEntity> createController(StagBeetleEntity animatable) {
-            return new AnimationController<>(animatable, "controller", 4, new StagBeetleAnimations(animatable.getBehaviours()))
-                    .triggerableAnim("hit", HIT);
+            return createController(new StagBeetleAnimations(animatable.getBehaviours()), "hit");
         }
 
         @Override
-        protected @Nullable RawAnimation getCustomAnimation(AnimationState<StagBeetleEntity> state) {
-            if (state.getAnimatable().isDeadOrDying()) {
+        protected @Nullable RawAnimation getCustomAnimation(@NonNull AnimationTest<StagBeetleEntity> state) {
+            if (state.animatable().isDeadOrDying()) {
                 return DEATH;
             }
 

@@ -4,17 +4,18 @@
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "client": [
+    "AvatarRendererMixin",
+    "AvatarRenderStateMixin",
     "ClientPacketListenerMixin",
-    "ItemPropertiesAccessor",
-    "LivingEntityRendererMixin",
-    "GeoEntityRendererMixin"
+    "GeoEntityRendererMixin",
+    "LivingEntityRendererMixin"
   ],
   "mixins": [
     "AbstractIllagerMixin",
     "ChestBlockMixin",
     "DrownedMixin",
     "EndermiteMixin",
-    "EntityAccessor",
+
     "FrogMixin",
     "LivingEntityMixin",
     "MobMixin",

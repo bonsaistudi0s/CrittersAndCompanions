@@ -1,13 +1,12 @@
 package io.github.bonsaistudi0s.crittersandcompanions.client.sound;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.LadybugEntity;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACSounds;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.LadybugEntity;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACSounds;
 
 public class LadybugFlySoundInstance extends AbstractTickableSoundInstance {
 

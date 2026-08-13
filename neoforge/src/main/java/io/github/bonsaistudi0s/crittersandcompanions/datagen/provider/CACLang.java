@@ -1,21 +1,21 @@
 package io.github.bonsaistudi0s.crittersandcompanions.datagen.provider;
 
-import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.entity.EntityType;
-import net.neoforged.neoforge.common.data.LanguageProvider;
-
-import java.util.Arrays;
-import java.util.Locale;
-import java.util.stream.Collectors;
-
 import dev.architectury.registry.registries.RegistrySupplier;
 import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
 import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACBlocks;
 import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACEntities;
 import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACItems;
 import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACSounds;
+import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.common.data.LanguageProvider;
+
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.stream.Collectors;
 
 public final class CACLang extends LanguageProvider {
 
@@ -45,8 +45,8 @@ public final class CACLang extends LanguageProvider {
         withSpawnEggAndCustomTranslation(CACEntities.WEEVIL, "Acorn Weevil");
         add(CACEntities.GRAPPLING_HOOK.get(), "Grappling Hook");
 
-        translate(CACBlocks.SILK_COCOON.getKey());
-        translate(CACBlocks.SEA_BUNNY_SLIME_BLOCK.getKey());
+        translateBlock(CACBlocks.SILK_COCOON);
+        translateBlock(CACBlocks.SEA_BUNNY_SLIME_BLOCK);
 
         add(CACItems.DUMBO_OCTOPUS_BUCKET.get(), "Bucket of Dumbo Octopus");
         add(CACItems.SEA_BUNNY_BUCKET.get(), "Bucket of Sea Bunny");
@@ -114,7 +114,7 @@ public final class CACLang extends LanguageProvider {
     }
 
     private void subtitle(SoundEvent sound, String translation) {
-        add("subtitles.%s.%s".formatted(sound.getLocation().getNamespace(), sound.getLocation().getPath()), translation);
+        add("subtitles.%s.%s".formatted(sound.location().getNamespace(), sound.location().getPath()), translation);
     }
 
     private String defaultTranslation(String key) {
@@ -124,13 +124,20 @@ public final class CACLang extends LanguageProvider {
     }
 
     private void translate(ResourceKey<?> subject) {
-        var translation = defaultTranslation(subject.location().getPath());
-        var key = "%s.%s.%s".formatted(subject.registry().getPath(), subject.location().getNamespace(), subject.location().getPath());
+        var translation = defaultTranslation(subject.identifier().getPath());
+        var key = "%s.%s.%s".formatted(subject.registry().getPath(), subject.identifier().getNamespace(), subject.identifier().getPath());
         add(key, translation);
     }
 
+    private void translateBlock(RegistrySupplier<? extends Block> block) {
+        var id = block.getKey().identifier();
+        var translation = defaultTranslation(id.getPath());
+        add(block.get(), translation);
+        add("item.%s.%s".formatted(id.getNamespace(), id.getPath()), translation);
+    }
+
     private void withSpawnEgg(RegistrySupplier<? extends EntityType<?>> type) {
-        var id = type.getKey().location();
+        var id = type.getKey().identifier();
         var translation = defaultTranslation(id.getPath());
         add(type.get(), translation);
         add("item.%s.%s_spawn_egg".formatted(id.getNamespace(), id.getPath()), translation + " Spawn Egg");
@@ -142,7 +149,7 @@ public final class CACLang extends LanguageProvider {
     }
 
     private void addSpawnEgg(RegistrySupplier<? extends EntityType<?>> type, String translation) {
-        var id = type.getKey().location();
+        var id = type.getKey().identifier();
         add("item.%s.%s_spawn_egg".formatted(id.getNamespace(), id.getPath()), translation + " Spawn Egg");
     }
 }

@@ -1,24 +1,22 @@
 package io.github.bonsaistudi0s.crittersandcompanions.neoforge.client;
 
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
-import net.minecraft.client.renderer.entity.RenderLayerParent;
-import net.minecraft.world.entity.player.Player;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModLoadingContext;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
-
 import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
 import io.github.bonsaistudi0s.crittersandcompanions.client.CrittersAndCompanionsClient;
 import io.github.bonsaistudi0s.crittersandcompanions.client.gui.RolyPolyScreen;
 import io.github.bonsaistudi0s.crittersandcompanions.client.renderer.BubbleLayer;
 import io.github.bonsaistudi0s.crittersandcompanions.common.config.CACCommonConfig;
 import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACMenuTypes;
-import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModLoadingContext;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
 @Mod(value = CrittersAndCompanions.MODID, dist = Dist.CLIENT)
 public class CrittersAndCompanionsNeoForgeClient {
@@ -38,10 +36,10 @@ public class CrittersAndCompanionsNeoForgeClient {
     @SuppressWarnings({"unchecked", "rawtypes"})
     private void addLayers(EntityRenderersEvent.AddLayers event) {
         for (var skin : event.getSkins()) {
-            var renderer = event.getSkin(skin);
+            var renderer = event.getPlayerRenderer(skin);
             if (renderer != null) {
-                var playerRenderer = (RenderLayerParent<Player, PlayerModel<Player>>) renderer;
-                ((LivingEntityRenderer) renderer).addLayer(new BubbleLayer(playerRenderer, event.getEntityModels()));
+                var playerRenderer = (RenderLayerParent<AvatarRenderState, PlayerModel>) renderer;
+                renderer.addLayer(new BubbleLayer(playerRenderer, event.getEntityModels()));
             }
         }
     }

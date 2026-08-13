@@ -1,5 +1,7 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal;
 
+import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.FerretEntity;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -17,9 +19,6 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 
 import java.util.EnumSet;
 import java.util.List;
-
-import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.FerretEntity;
 
 public class FerretDigGoal extends Goal {
     private static final ResourceKey<LootTable> DIGGABLES = ResourceKey.create(Registries.LOOT_TABLE, CrittersAndCompanions.createId("gameplay/digging"));

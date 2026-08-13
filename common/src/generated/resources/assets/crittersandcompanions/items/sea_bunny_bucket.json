@@ -1,0 +1,26 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "entries": [
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "crittersandcompanions:item/sea_bunny_bucket_1"
+        },
+        "threshold": 1.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "crittersandcompanions:item/sea_bunny_bucket_2"
+        },
+        "threshold": 2.0
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "crittersandcompanions:item/sea_bunny_bucket"
+    },
+    "property": "minecraft:custom_model_data"
+  }
+}

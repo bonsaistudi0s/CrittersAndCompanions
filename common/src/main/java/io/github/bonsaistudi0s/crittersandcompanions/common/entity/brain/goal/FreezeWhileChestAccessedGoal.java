@@ -1,11 +1,10 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.ChestBehaviour;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
 
 import java.util.EnumSet;
-
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.ChestBehaviour;
 
 public class FreezeWhileChestAccessedGoal extends Goal {
 

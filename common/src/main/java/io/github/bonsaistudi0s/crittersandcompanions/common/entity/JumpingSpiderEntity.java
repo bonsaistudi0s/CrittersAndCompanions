@@ -1,6 +1,12 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.*;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.control.JumpingSpiderMoveControl;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.DancingStrollGoal;
 import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.JumpingSpiderLeapGoal;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.AnimalTags;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACEntities;
+import io.github.bonsaistudi0s.crittersandcompanions.common.util.EntityUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -10,36 +16,34 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.AgeableMob;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.NonTameRandomTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.monster.*;
+import net.minecraft.world.entity.monster.Creeper;
+import net.minecraft.world.entity.monster.Endermite;
+import net.minecraft.world.entity.monster.Ghast;
+import net.minecraft.world.entity.monster.Silverfish;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-
 import org.jetbrains.annotations.Nullable;
-
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.*;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.control.JumpingSpiderMoveControl;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.DancingStrollGoal;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.AnimalTags;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACEntities;
-import io.github.bonsaistudi0s.crittersandcompanions.common.util.EntityUtils;
+import org.jspecify.annotations.NonNull;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.*;
+import software.bernie.geckolib.animatable.manager.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.object.PlayState;
+import software.bernie.geckolib.animation.state.AnimationTest;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class JumpingSpiderEntity extends TamableAnimal implements GeoEntity {
@@ -65,7 +69,10 @@ public class JumpingSpiderEntity extends TamableAnimal implements GeoEntity {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Spider.createAttributes().add(Attributes.MAX_HEALTH, 14.0D).add(Attributes.ATTACK_DAMAGE, 8.0D);
+        return Animal.createAnimalAttributes()
+                .add(Attributes.MAX_HEALTH, 14.0D)
+                .add(Attributes.ATTACK_DAMAGE, 8.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.3D);
     }
 
     @Override
@@ -94,9 +101,9 @@ public class JumpingSpiderEntity extends TamableAnimal implements GeoEntity {
         this.goalSelector.addGoal(12, new RandomLookAroundGoal(this));
 
         this.targetSelector.addGoal(0, new OwnerHurtTargetGoal(this));
-        this.targetSelector.addGoal(1, new NonTameRandomTargetGoal<>(this, Endermite.class, false, (LivingEntity::isAlive)));
-        this.targetSelector.addGoal(1, new NonTameRandomTargetGoal<>(this, Silverfish.class, false, (LivingEntity::isAlive)));
-        this.targetSelector.addGoal(2, new NonTameRandomTargetGoal<>(this, DragonflyEntity.class, false, (LivingEntity::isAlive)));
+        this.targetSelector.addGoal(1, new NonTameRandomTargetGoal<>(this, Endermite.class, false, (entity, level) -> entity.isAlive()));
+        this.targetSelector.addGoal(1, new NonTameRandomTargetGoal<>(this, Silverfish.class, false, (entity, level) -> entity.isAlive()));
+        this.targetSelector.addGoal(2, new NonTameRandomTargetGoal<>(this, DragonflyEntity.class, false, (entity, level) -> entity.isAlive()));
     }
 
     @Override
@@ -110,20 +117,20 @@ public class JumpingSpiderEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+    protected void playStepSound(@NonNull BlockPos blockPos, @NonNull BlockState blockState) {
         this.playSound(SoundEvents.SPIDER_STEP, 0.1F, 2.0F);
     }
 
     @Override
-    public void makeStuckInBlock(BlockState blockState, Vec3 p_33797_) {
+    public void makeStuckInBlock(BlockState blockState, @NonNull Vec3 p_33797_) {
         if (!blockState.is(Blocks.COBWEB)) {
             super.makeStuckInBlock(blockState, p_33797_);
         }
     }
 
     @Override
-    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
-        return super.causeFallDamage(fallDistance - 3.0F, multiplier, source);
+    public boolean causeFallDamage(double fallDistance, float damageMultiplier, @NonNull DamageSource damageSource) {
+        return super.causeFallDamage(fallDistance - 3.0, damageMultiplier, damageSource);
     }
 
     @Override
@@ -132,8 +139,8 @@ public class JumpingSpiderEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    public @Nullable JumpingSpiderEntity getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
-        var baby = CACEntities.JUMPING_SPIDER.get().create(level);
+    public @Nullable JumpingSpiderEntity getBreedOffspring(@NonNull ServerLevel level, @NonNull AgeableMob otherParent) {
+        var baby = CACEntities.JUMPING_SPIDER.get().create(level, EntitySpawnReason.BREEDING);
         if (baby == null) {
             return null;
         }
@@ -143,30 +150,30 @@ public class JumpingSpiderEntity extends TamableAnimal implements GeoEntity {
         }
 
         if (isTame()) {
-            baby.setOwnerUUID(getOwnerUUID());
+            baby.setOwnerReference(getOwnerReference());
             baby.setTame(true, true);
         }
 
         return baby;
     }
 
-    private PlayState predicate(AnimationState<?> event) {
-        var controller = event.getController();
+    private PlayState predicate(AnimationTest<?> animatable) {
+        var controller = animatable.controller();
 
         if (dancingBehaviour.isDancing()) {
-            controller.transitionLength(TRANSITION_TICK_TIME);
+            controller.setTransitionTicks(TRANSITION_TICK_TIME);
             controller.setAnimation(DANCE_ANIM);
         } else if (this.isInSittingPose()) {
-            controller.transitionLength(0);
+            controller.setTransitionTicks(0);
             controller.setAnimation(SIT_ANIM);
-        } else if (event.isMoving()) {
-            controller.transitionLength(TRANSITION_TICK_TIME);
+        } else if (animatable.isMoving()) {
+            controller.setTransitionTicks(TRANSITION_TICK_TIME);
             controller.setAnimation(WALK_ANIM);
         } else {
-            if (event.isCurrentAnimation(SIT_ANIM)) {
-                controller.transitionLength(0);
+            if (animatable.isCurrentAnimation(SIT_ANIM)) {
+                controller.setTransitionTicks(0);
             } else {
-                controller.transitionLength(TRANSITION_TICK_TIME);
+                controller.setTransitionTicks(TRANSITION_TICK_TIME);
             }
 
             controller.setAnimation(IDLE_ANIM);
@@ -177,11 +184,11 @@ public class JumpingSpiderEntity extends TamableAnimal implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<GeoAnimatable>(this, "controller", TRANSITION_TICK_TIME, this::predicate));
+        controllers.add(new AnimationController<GeoAnimatable>("controller", TRANSITION_TICK_TIME, this::predicate));
     }
 
     @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
+    public @NonNull AnimatableInstanceCache getAnimatableInstanceCache() {
         return cache;
     }
 
@@ -191,7 +198,7 @@ public class JumpingSpiderEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    public boolean wantsToAttack(LivingEntity target, LivingEntity owner) {
+    public boolean wantsToAttack(@NonNull LivingEntity target, @NonNull LivingEntity owner) {
         if (target instanceof Creeper || target instanceof Ghast || target instanceof ArmorStand) {
             return false;
         }
@@ -206,5 +213,10 @@ public class JumpingSpiderEntity extends TamableAnimal implements GeoEntity {
     @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
         return !isTame() && !hasCustomName();
+    }
+
+    @Override
+    public float getAgeScale() {
+        return 1.0F;
     }
 }

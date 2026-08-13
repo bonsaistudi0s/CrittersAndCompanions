@@ -1,24 +1,19 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACTags;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.SimpleContainer;
-import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.*;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
-
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACTags;
 
 public class ChestBehaviour implements Behaviour {
 
@@ -84,7 +79,7 @@ public class ChestBehaviour implements Behaviour {
                             title
                     ));
                 }
-                return InteractionResult.sidedSuccess(owner.level().isClientSide());
+                return InteractionResult.SUCCESS;
             }
             return InteractionResult.PASS;
         }
@@ -100,53 +95,48 @@ public class ChestBehaviour implements Behaviour {
                 );
                 stack.consume(1, player);
             }
-            return InteractionResult.sidedSuccess(owner.level().isClientSide());
+            return InteractionResult.SUCCESS;
         }
 
         return InteractionResult.PASS;
     }
 
     @Override
-    public void save(CompoundTag nbt) {
-        nbt.putBoolean("HasChest", hasChest());
+    public void save(ValueOutput output) {
+        output.putBoolean("HasChest", hasChest());
         if (hasChest()) {
-            var items = new ListTag();
-            for (int i = 0; i < inventory.getContainerSize(); i++) {
-                var stack = inventory.getItem(i);
-                if (!stack.isEmpty()) {
-                    var item = new CompoundTag();
-                    item.putByte("Slot", (byte) i);
-                    items.add(stack.save(owner.registryAccess(), item));
+            var typedOutputList = output.list("ChestItems", ItemStackWithSlot.CODEC);
+
+            for (var i = 0; i < this.inventory.getContainerSize(); i++) {
+                var itemStack = this.inventory.getItem(i);
+                if (!itemStack.isEmpty()) {
+                    typedOutputList.add(new ItemStackWithSlot(i, itemStack));
                 }
             }
-            nbt.put("ChestItems", items);
         }
     }
 
     @Override
-    public void read(CompoundTag nbt) {
-        setHasChest(nbt.getBoolean("HasChest"));
+    public void read(ValueInput input) {
+        setHasChest(input.getBooleanOr("HasChest", false));
         inventory = new SimpleContainer(slots);
         if (hasChest()) {
-            var items = nbt.getList("ChestItems", 10);
-            for (int i = 0; i < items.size(); i++) {
-                var item = items.getCompound(i);
-                int slot = item.getByte("Slot") & 0xFF;
-                if (slot < inventory.getContainerSize()) {
-                    inventory.setItem(slot, ItemStack.parse(owner.registryAccess(), item).orElse(ItemStack.EMPTY));
+            for (var itemStackWithSlot : input.listOrEmpty("ChestItems", ItemStackWithSlot.CODEC)) {
+                if (itemStackWithSlot.isValidInContainer(this.inventory.getContainerSize())) {
+                    this.inventory.setItem(itemStackWithSlot.slot(), itemStackWithSlot.stack());
                 }
             }
         }
     }
 
     @Override
-    public void dropEquipment() {
-        if (hasChest() && !owner.level().isClientSide()) {
-            owner.spawnAtLocation(Items.CHEST);
-            for (int i = 0; i < inventory.getContainerSize(); i++) {
+    public void dropEquipment(ServerLevel level) {
+        if (hasChest()) {
+            owner.spawnAtLocation(level, Items.CHEST);
+            for (var i = 0; i < inventory.getContainerSize(); i++) {
                 var stack = inventory.getItem(i);
                 if (!stack.isEmpty()) {
-                    owner.spawnAtLocation(stack);
+                    owner.spawnAtLocation(level, stack);
                 }
             }
             setHasChest(false);

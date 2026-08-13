@@ -42,7 +42,7 @@ public class SittingTemptGoal extends Goal {
             return false;
         }
 
-        player = level.getNearestPlayer(begTargeting, mob);
+        player = getServerLevel(mob).getNearestPlayer(begTargeting, mob);
         return player != null && isTemptedBy(player);
     }
 

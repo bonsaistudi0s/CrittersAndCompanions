@@ -1,5 +1,10 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.item;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.extension.ISilkLeashState;
+import io.github.bonsaistudi0s.crittersandcompanions.common.network.CACPacketHandler;
+import io.github.bonsaistudi0s.crittersandcompanions.common.network.ClientboundSilkLeashStatePacket;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACItems;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -13,19 +18,13 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import io.github.bonsaistudi0s.crittersandcompanions.common.extension.ISilkLeashState;
-import io.github.bonsaistudi0s.crittersandcompanions.common.network.CACPacketHandler;
-import io.github.bonsaistudi0s.crittersandcompanions.common.network.ClientboundSilkLeashStatePacket;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACItems;
-import it.unimi.dsi.fastutil.ints.IntArrayList;
-
 public class SilkLeashItem extends Item {
     public SilkLeashItem(Properties properties) {
         super(properties);
     }
 
     public static int updateLeashStates(LivingEntity leashOwner, LivingEntity leashedEntity) {
-         Map<Entity, ISilkLeashState> updatedStates = updateLeashStatesLocal(leashOwner, leashedEntity);
+        Map<Entity, ISilkLeashState> updatedStates = updateLeashStatesLocal(leashOwner, leashedEntity);
         if (!updatedStates.isEmpty()) {
             var packet = new ClientboundSilkLeashStatePacket(
                     updatedStates.entrySet().stream().map(entry ->

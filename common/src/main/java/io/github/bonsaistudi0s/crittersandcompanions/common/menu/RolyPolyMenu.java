@@ -1,16 +1,14 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.menu;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACMenuTypes;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACMenuTypes;
 
 public class RolyPolyMenu extends AbstractContainerMenu {
 

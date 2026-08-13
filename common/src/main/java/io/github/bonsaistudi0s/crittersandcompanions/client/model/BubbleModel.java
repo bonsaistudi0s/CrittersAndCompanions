@@ -1,18 +1,18 @@
 package io.github.bonsaistudi0s.crittersandcompanions.client.model;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.player.Player;
+import org.jspecify.annotations.NonNull;
 
-public class BubbleModel<T extends Player> extends EntityModel<T> {
+public class BubbleModel extends EntityModel<AvatarRenderState> {
     public final ModelPart bubble;
 
     public BubbleModel(ModelPart root) {
+        super(root);
         this.bubble = root.getChild("bubble");
     }
 
@@ -25,18 +25,13 @@ public class BubbleModel<T extends Player> extends EntityModel<T> {
         return LayerDefinition.create(meshdefinition, 64, 64);
     }
 
-    @Override
-    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+    public void setupAnim(@NonNull AvatarRenderState renderState) {
+        super.setupAnim(renderState);
+        float ageInTicks = renderState.ageInTicks;
         float wobbleH = Mth.cos(ageInTicks / 4.0F) * 0.2F;
         float wobbleV = Mth.sin(ageInTicks / 4.0F) * 0.1F;
         this.bubble.xScale += wobbleH;
         this.bubble.yScale += wobbleV;
         this.bubble.zScale += wobbleV;
     }
-
-    @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
-        bubble.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
-    }
-
 }

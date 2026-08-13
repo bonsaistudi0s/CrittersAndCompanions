@@ -1,16 +1,15 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.SnailEntity;
+import io.github.bonsaistudi0s.crittersandcompanions.common.platform.PlatformHooks;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.AnimalTags;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACSounds;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.gameevent.GameEvent;
-
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.SnailEntity;
-import io.github.bonsaistudi0s.crittersandcompanions.common.platform.PlatformHooks;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.AnimalTags;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACSounds;
 
 public record TameableBehaviour(TamableAnimal owner, AnimalTags tags) implements Behaviour {
 
@@ -43,7 +42,7 @@ public record TameableBehaviour(TamableAnimal owner, AnimalTags tags) implements
         owner.setJumping(false);
         owner.getNavigation().stop();
         owner.setTarget(null);
-        return InteractionResult.SUCCESS_NO_ITEM_USED;
+        return InteractionResult.SUCCESS.withoutItem();
     }
 
     private InteractionResult heal(Player player, ItemStack stack) {
@@ -64,7 +63,7 @@ public record TameableBehaviour(TamableAnimal owner, AnimalTags tags) implements
             owner.playSound(CACSounds.SNAIL_GARY_PURR.get(), 0.5F, 1.0F);
         }
 
-        return sucess();
+        return InteractionResult.SUCCESS;
     }
 
     private InteractionResult tame(Player player, ItemStack stack) {
@@ -86,11 +85,6 @@ public record TameableBehaviour(TamableAnimal owner, AnimalTags tags) implements
             }
         }
 
-        return sucess();
+        return InteractionResult.SUCCESS;
     }
-
-    private InteractionResult sucess() {
-        return InteractionResult.sidedSuccess(owner.level().isClientSide());
-    }
-
 }

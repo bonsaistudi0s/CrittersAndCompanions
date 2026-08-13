@@ -2,8 +2,9 @@ package io.github.bonsaistudi0s.crittersandcompanions.datagen.provider.loot;
 
 import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACBlocks;
 import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACItems;
-import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.advancements.criterion.ItemPredicate;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.loot.BlockLootSubProvider;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.Items;
@@ -20,6 +21,8 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 public final class CACBlockLoot extends BlockLootSubProvider {
@@ -37,7 +40,7 @@ public final class CACBlockLoot extends BlockLootSubProvider {
                                 .add(LootItem.lootTableItem(CACBlocks.SEA_BUNNY_SLIME_BLOCK.get())))
         );
 
-        var shearsCondition = MatchTool.toolMatches(ItemPredicate.Builder.item().of(Items.SHEARS));
+        var shearsCondition = MatchTool.toolMatches(ItemPredicate.Builder.item().of(this.registries.lookupOrThrow(Registries.ITEM), Items.SHEARS));
         var noShears = InvertedLootItemCondition.invert(shearsCondition);
 
         this.add(
@@ -76,7 +79,7 @@ public final class CACBlockLoot extends BlockLootSubProvider {
 
     @Override
     protected @NotNull Iterable<Block> getKnownBlocks() {
-        java.util.List<Block> blocks = new java.util.ArrayList<>();
+        List<Block> blocks = new ArrayList<>();
         CACBlocks.BLOCKS.iterator().forEachRemaining(supplier -> blocks.add(supplier.get()));
         return blocks;
     }

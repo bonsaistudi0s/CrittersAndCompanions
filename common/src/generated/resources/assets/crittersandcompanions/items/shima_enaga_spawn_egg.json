@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "crittersandcompanions:item/shima_enaga_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -197396
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -10732492
+      }
+    ]
+  }
+}

@@ -1,12 +1,11 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.control;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.OtterEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.level.block.state.BlockState;
-
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.OtterEntity;
 
 public class OtterMoveControl extends MoveControl {
     private final OtterEntity otter;

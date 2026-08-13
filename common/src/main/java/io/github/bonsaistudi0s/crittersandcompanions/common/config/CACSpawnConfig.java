@@ -1,14 +1,5 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.config;
 
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.biome.Biome;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import dev.isxander.yacl3.api.Option;
 import dev.isxander.yacl3.api.utils.Dimension;
 import dev.isxander.yacl3.gui.AbstractWidget;
@@ -16,6 +7,13 @@ import dev.isxander.yacl3.gui.YACLScreen;
 import dev.isxander.yacl3.gui.controllers.string.IStringController;
 import dev.isxander.yacl3.gui.controllers.string.StringControllerElement;
 import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.biome.Biome;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class CACSpawnConfig {
 
@@ -27,8 +25,8 @@ public class CACSpawnConfig {
             return biomeSpec.startsWith("#");
         }
 
-        public ResourceLocation biomeLocation() {
-            return ResourceLocation.parse(isTag() ? biomeSpec.substring(1) : biomeSpec);
+        public Identifier biomeLocation() {
+            return Identifier.parse(isTag() ? biomeSpec.substring(1) : biomeSpec);
         }
 
         public String format() {
@@ -47,7 +45,7 @@ public class CACSpawnConfig {
             }
 
             // validates that the biome id/tag is a valid resource location
-            ResourceLocation.parse(biomeSpec.startsWith("#") ? biomeSpec.substring(1) : biomeSpec);
+            Identifier.parse(biomeSpec.startsWith("#") ? biomeSpec.substring(1) : biomeSpec);
 
             var weight = Integer.parseInt(parts[1].trim());
             var min = Integer.parseInt(parts[2].trim());
@@ -91,7 +89,7 @@ public class CACSpawnConfig {
     }
 
     public static SpawnEntry biome(ResourceKey<Biome> biome, int weight, int min, int max) {
-        return new SpawnEntry(biome.location().toString(), weight, min, max);
+        return new SpawnEntry(biome.identifier().toString(), weight, min, max);
     }
 
     public static EntityType<?> resolveEntityType(String entityId) {

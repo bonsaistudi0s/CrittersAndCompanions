@@ -1,7 +1,16 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity;
 
+import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.BabyHealthPenaltyBehaviour;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.Behaviours;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.TameableBehaviour;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.VariantBehaviour;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.*;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.AnimalTags;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACEntities;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACSounds;
+import io.github.bonsaistudi0s.crittersandcompanions.common.util.EntityUtils;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -18,8 +27,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.Chicken;
-import net.minecraft.world.entity.animal.Rabbit;
+import net.minecraft.world.entity.animal.chicken.Chicken;
+import net.minecraft.world.entity.animal.rabbit.Rabbit;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
@@ -28,26 +37,17 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.pathfinder.PathType;
-
-import org.jetbrains.annotations.Nullable;
-
-import java.util.UUID;
-
-import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.BabyHealthPenaltyBehaviour;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.Behaviours;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.TameableBehaviour;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.VariantBehaviour;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.*;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.AnimalTags;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACEntities;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACSounds;
-import io.github.bonsaistudi0s.crittersandcompanions.common.util.EntityUtils;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animatable.manager.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.object.PlayState;
+import software.bernie.geckolib.animation.state.AnimationTest;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class FerretEntity extends TamableAnimal implements GeoEntity {
@@ -58,7 +58,7 @@ public class FerretEntity extends TamableAnimal implements GeoEntity {
     private static final EntityDataAccessor<Integer> DATA_COLLAR_COLOR = SynchedEntityData.defineId(FerretEntity.class, EntityDataSerializers.INT);
 
     private static final int TRANSITION_TICK_TIME = 4;
-    private static final RawAnimation DIG_ANIM = RawAnimation.begin().then("dig", Animation.LoopType.PLAY_ONCE);
+    private static final RawAnimation DIG_ANIM = RawAnimation.begin().thenPlay("dig");
     private static final RawAnimation SIT_ANIM = RawAnimation.begin().thenLoop("sit");
     private static final RawAnimation SLEEP_ANIM = RawAnimation.begin().thenLoop("sleep");
     private static final RawAnimation SWIM_ANIM = RawAnimation.begin().thenLoop("swim");
@@ -86,14 +86,14 @@ public class FerretEntity extends TamableAnimal implements GeoEntity {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes()
+        return Animal.createAnimalAttributes()
                 .add(Attributes.MAX_HEALTH, 16.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.34D)
                 .add(Attributes.ATTACK_DAMAGE, 3.0D);
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(SynchedEntityData.@NonNull Builder builder) {
         super.defineSynchedData(builder);
         builder.define(SLEEPING, false);
         builder.define(DIGGING, false);
@@ -112,7 +112,11 @@ public class FerretEntity extends TamableAnimal implements GeoEntity {
         goalSelector.addGoal(2, new FerretDigGoal(this));
         goalSelector.addGoal(3, new SitWhenOrderedToGoal(this));
         goalSelector.addGoal(4, new TamableRelaxOnOwnerGoal<>(this, FerretEntity::isSleeping, this::setSleeping));
-        goalSelector.addGoal(5, new AvoidEntityGoal<>(this, LivingEntity.class, 8.0F, 1.6D, 1.4D, (livingEntity) -> livingEntity.is(this.getLastHurtByMob()) && !livingEntity.is(this.getOwner())));
+        goalSelector.addGoal(5, new AvoidEntityGoal<>(this, LivingEntity.class, 8.0F, 1.6D, 1.4D, (livingEntity) -> {
+            var lastHurt = this.getLastHurtByMob();
+            var owner = this.getOwner();
+            return lastHurt != null && livingEntity.is(lastHurt) && (owner == null || !livingEntity.is(owner));
+        }));
         goalSelector.addGoal(6, new BreedGoal(this, 1.1D));
         goalSelector.addGoal(7, new MeleeAttackGoal(this, 1.2D, true));
         goalSelector.addGoal(8, TAGS.temptGoal(this));
@@ -125,35 +129,36 @@ public class FerretEntity extends TamableAnimal implements GeoEntity {
         goalSelector.addGoal(15, new LookAtPlayerGoal(this, Player.class, 8.0F));
         goalSelector.addGoal(16, new RandomLookAroundGoal(this));
 
-        targetSelector.addGoal(0, new NearestAttackableTargetGoal<>(this, Animal.class, 10, false, false, (entity) -> entity instanceof Chicken || entity instanceof Rabbit));
+        targetSelector.addGoal(0, new NearestAttackableTargetGoal<>(this, Animal.class, 10, false, false, (entity, level) -> entity instanceof Chicken || entity instanceof Rabbit));
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
-        compound.putBoolean("Sleeping", isSleeping());
+    protected void addAdditionalSaveData(@NonNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("Sleeping", isSleeping());
         if (getCollarColor() != null) {
-            compound.putInt("CollarColor", getCollarColor().getId());
+            output.putInt("CollarColor", getCollarColor().getId());
         }
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
-        this.setSleeping(compound.getBoolean("Sleeping"));
-        if (compound.contains("CollarColor", 99)) {
-            this.setCollarColor(DyeColor.byId(compound.getInt("CollarColor")));
+    protected void readAdditionalSaveData(@NonNull ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setSleeping(input.getBooleanOr("Sleeping", false));
+        int collar = input.getIntOr("CollarColor", -1);
+        if (collar != -1) {
+            this.setCollarColor(DyeColor.byId(collar));
         }
     }
 
     @Override
-    public int getBaseExperienceReward() {
+    protected int getBaseExperienceReward(@NonNull ServerLevel level) {
         return this.random.nextInt(2, 5);
     }
 
     @Override
-    protected void customServerAiStep() {
-        super.customServerAiStep();
+    protected void customServerAiStep(@NonNull ServerLevel level) {
+        super.customServerAiStep(level);
         if (this.digCooldown > 0) {
             this.digCooldown--;
         }
@@ -171,19 +176,19 @@ public class FerretEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    public FerretEntity getBreedOffspring(ServerLevel level, AgeableMob other) {
-        var baby = CACEntities.FERRET.get().create(level);
+    public FerretEntity getBreedOffspring(@NonNull ServerLevel level, @NonNull AgeableMob other) {
+        var baby = CACEntities.FERRET.get().create(level, EntitySpawnReason.BREEDING);
         if (baby == null) return null;
 
-        UUID uuid = this.getOwnerUUID();
+        var owner = this.getOwnerReference();
         if (other instanceof FerretEntity otherFerret) {
             baby.behaviour(VariantBehaviour.class).inherit(this, otherFerret);
 
             var color = random.nextBoolean() ? getCollarColor() : otherFerret.getCollarColor();
             if (color != null) baby.setCollarColor(color);
 
-            if (uuid != null) {
-                baby.setOwnerUUID(uuid);
+            if (owner != null) {
+                baby.setOwnerReference(owner);
                 baby.setTame(true, false);
             }
         }
@@ -191,8 +196,8 @@ public class FerretEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    public boolean doHurtTarget(Entity entity) {
-        if (super.doHurtTarget(entity)) {
+    public boolean doHurtTarget(@NonNull ServerLevel level, @NonNull Entity source) {
+        if (super.doHurtTarget(level, source)) {
             this.playSound(CACSounds.BITE_ATTACK.get(), this.getSoundVolume(), this.getVoicePitch());
             return true;
         } else {
@@ -201,7 +206,7 @@ public class FerretEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+    public @NonNull InteractionResult mobInteract(@NonNull Player player, @NonNull InteractionHand hand) {
 
         if (isTame() && isOwnedBy(player) && !isSleeping()) {
             var stack = player.getItemInHand(hand);
@@ -228,7 +233,7 @@ public class FerretEntity extends TamableAnimal implements GeoEntity {
                     setDigging(true);
                     digCooldown = 6000;
                     handStack.consume(1, player);
-                    return InteractionResult.sidedSuccess(level().isClientSide());
+                    return InteractionResult.SUCCESS;
                 } else {
                     stateToDig = null;
                 }
@@ -256,7 +261,7 @@ public class FerretEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(@NonNull DamageSource damageSource) {
         return CACSounds.FERRET_HURT.get();
     }
 
@@ -266,43 +271,45 @@ public class FerretEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor levelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, SpawnGroupData spawnGroupData) {
-        spawnGroupData = super.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, spawnGroupData);
-        if (mobSpawnType.equals(MobSpawnType.SPAWNER) && this.random.nextFloat() <= 0.2F) {
+    public @Nullable SpawnGroupData finalizeSpawn(@NonNull ServerLevelAccessor level, @NonNull DifficultyInstance difficulty, @NonNull EntitySpawnReason spawnReason, @Nullable SpawnGroupData spawnGroupData) {
+        spawnGroupData = super.finalizeSpawn(level, difficulty, spawnReason, spawnGroupData);
+        if (spawnReason.equals(EntitySpawnReason.SPAWNER) && this.random.nextFloat() <= 0.2F) {
             for (int i = 0; i < this.random.nextInt(1, 4); i++) {
-                var baby = CACEntities.FERRET.get().create(this.level());
-                baby.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, spawnGroupData);
-                baby.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
-                baby.setBaby(true);
-                levelAccessor.addFreshEntity(baby);
+                var baby = CACEntities.FERRET.get().create(this.level(), EntitySpawnReason.SPAWNER);
+                if (baby != null) {
+                    baby.finalizeSpawn(level, difficulty, spawnReason, spawnGroupData);
+                    baby.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
+                    baby.setBaby(true);
+                    level.addFreshEntity(baby);
+                }
             }
         }
         return spawnGroupData;
     }
 
-    private PlayState predicate(AnimationState<?> event) {
-        var controller = event.getController();
+    private PlayState predicate(AnimationTest<FerretEntity> event) {
+        var controller = event.controller();
 
         if (this.isDigging()) {
-            controller.transitionLength(TRANSITION_TICK_TIME);
+            controller.setTransitionTicks(TRANSITION_TICK_TIME);
             controller.setAnimation(DIG_ANIM);
         } else if (this.isInSittingPose()) {
-            controller.transitionLength(0);
+            controller.setTransitionTicks(0);
             controller.setAnimation(SIT_ANIM);
         } else if (this.isSleeping()) {
-            controller.transitionLength(0);
+            controller.setTransitionTicks(0);
             controller.setAnimation(SLEEP_ANIM);
         } else if (isInWater()) {
-            controller.transitionLength(TRANSITION_TICK_TIME);
+            controller.setTransitionTicks(TRANSITION_TICK_TIME);
             controller.setAnimation(SWIM_ANIM);
-        } else if (event.isMoving()) {
-            controller.transitionLength(TRANSITION_TICK_TIME);
+        } else if (EntityUtils.isMoving(this)) {
+            controller.setTransitionTicks(TRANSITION_TICK_TIME);
             controller.setAnimation(RUN_ANIM);
         } else {
             if (event.isCurrentAnimation(SIT_ANIM) || event.isCurrentAnimation(SLEEP_ANIM)) {
-                controller.transitionLength(0);
+                controller.setTransitionTicks(0);
             } else {
-                controller.transitionLength(TRANSITION_TICK_TIME);
+                controller.setTransitionTicks(TRANSITION_TICK_TIME);
             }
 
             controller.setAnimation(IDLE_ANIM);
@@ -313,11 +320,11 @@ public class FerretEntity extends TamableAnimal implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "controller", TRANSITION_TICK_TIME, this::predicate));
+        controllers.add(new AnimationController<>("controller", TRANSITION_TICK_TIME, this::predicate));
     }
 
     @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
+    public @NonNull AnimatableInstanceCache getAnimatableInstanceCache() {
         return cache;
     }
 
@@ -349,5 +356,10 @@ public class FerretEntity extends TamableAnimal implements GeoEntity {
 
     private void setCollarColor(DyeColor color) {
         entityData.set(DATA_COLLAR_COLOR, color.getId());
+    }
+
+    @Override
+    public float getAgeScale() {
+        return 1.0F;
     }
 }

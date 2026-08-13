@@ -1,59 +1,90 @@
 package io.github.bonsaistudi0s.crittersandcompanions.client.renderer.geo.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
-
-import org.jetbrains.annotations.Nullable;
-
 import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
 import io.github.bonsaistudi0s.crittersandcompanions.client.model.geo.RolyPolyChestModel;
 import io.github.bonsaistudi0s.crittersandcompanions.common.entity.RolyPolyEntity;
 import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.ChestBehaviour;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+import software.bernie.geckolib.animation.state.BoneSnapshot;
+import software.bernie.geckolib.cache.model.BakedGeoModel;
+import software.bernie.geckolib.constant.DataTickets;
 import software.bernie.geckolib.model.GeoModel;
-import software.bernie.geckolib.renderer.GeoRenderer;
+import software.bernie.geckolib.renderer.base.GeoRenderState;
+import software.bernie.geckolib.renderer.base.GeoRenderer;
+import software.bernie.geckolib.renderer.base.RenderPassInfo;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
-public class RolyPolyChestLayer extends GeoRenderLayer<RolyPolyEntity> {
+@NullMarked
+public class RolyPolyChestLayer<R extends LivingEntityRenderState & GeoRenderState> extends GeoRenderLayer<RolyPolyEntity, Void, R> {
 
-    private static final ResourceLocation TEXTURE = CrittersAndCompanions.createId("textures/entity/roly_poly_chest.png");
     private final GeoModel<RolyPolyEntity> chestModel;
 
-    public RolyPolyChestLayer(GeoRenderer<RolyPolyEntity> renderer) {
+    public RolyPolyChestLayer(GeoRenderer<RolyPolyEntity, Void, R> renderer) {
         super(renderer);
         this.chestModel = new RolyPolyChestModel();
     }
 
     @Override
-    public void render(PoseStack poseStack, RolyPolyEntity animatable, BakedGeoModel bakedModel, @Nullable RenderType renderType, MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
-        if (!animatable.behaviour(ChestBehaviour.class).hasChest()) {
+    public void addRenderData(RolyPolyEntity animatable, @Nullable Void relatedObject, R renderState, float partialTick) {
+        renderState.addGeckolibData(DataTickets.ACTIVE, animatable.behaviour(ChestBehaviour.class).hasChest());
+    }
+
+    @SuppressWarnings("UnstableApiUsage")
+    @Override
+    public void submitRenderTask(RenderPassInfo<R> renderPassInfo, SubmitNodeCollector renderTasks) {
+        if (!renderPassInfo.renderState().getOrDefaultGeckolibData(DataTickets.ACTIVE, false)) {
             return;
         }
 
-        var chestBakedModel = chestModel.getBakedModel(chestModel.getModelResource(animatable, renderer));
+        R renderState = renderPassInfo.renderState();
+        BakedGeoModel chestBakedModel = chestModel.getBakedModel(chestModel.getModelResource(renderState));
 
-        // sync bones with main model's body
-        for (var chestBone : chestModel.getAnimationProcessor().getRegisteredBones()) {
-            bakedModel.getBone(chestBone.getName()).ifPresent(mainBone -> {
-                chestBone.setPosX(mainBone.getPosX());
-                chestBone.setPosY(mainBone.getPosY());
-                chestBone.setPosZ(mainBone.getPosZ());
-                chestBone.setRotX(mainBone.getRotX());
-                chestBone.setRotY(mainBone.getRotY());
-                chestBone.setRotZ(mainBone.getRotZ());
-                chestBone.setScaleX(mainBone.getScaleX());
-                chestBone.setScaleY(mainBone.getScaleY());
-                chestBone.setScaleZ(mainBone.getScaleZ());
+        RenderType renderType = RenderTypes.entityCutoutNoCull(this.chestModel.getTextureResource(renderState));
+        int color = renderPassInfo.renderColor();
+
+        renderTasks.submitCustomGeometry(renderPassInfo.poseStack(), renderType, (pose, vertexConsumer) -> {
+            PoseStack poseStack = renderPassInfo.poseStack();
+            poseStack.pushPose();
+            poseStack.last().set(pose);
+
+            renderPassInfo.renderPosed(() -> {
+                // sync bones with main model's body
+                for (var chestBone : chestBakedModel.boneLookup().get().values()) {
+                    renderPassInfo.model().getBone(chestBone.name()).ifPresent(mainBone -> {
+                        if (mainBone.frameSnapshot != null) {
+                            if (chestBone.frameSnapshot == null) {
+                                chestBone.frameSnapshot = BoneSnapshot.create(chestBone);
+                            }
+                            chestBone.frameSnapshot.setTranslation(mainBone.frameSnapshot.getTranslateX(), mainBone.frameSnapshot.getTranslateY(), mainBone.frameSnapshot.getTranslateZ());
+                            chestBone.frameSnapshot.setRotation(mainBone.frameSnapshot.getRotX(), mainBone.frameSnapshot.getRotY(), mainBone.frameSnapshot.getRotZ());
+                            chestBone.frameSnapshot.setScale(mainBone.frameSnapshot.getScaleX(), mainBone.frameSnapshot.getScaleY(), mainBone.frameSnapshot.getScaleZ());
+                            chestBone.frameSnapshot.skipRender(mainBone.frameSnapshot.isHidden());
+                            chestBone.frameSnapshot.skipChildrenRender(mainBone.frameSnapshot.areChildrenHidden());
+                        } else if (chestBone.frameSnapshot != null) {
+                            chestBone.frameSnapshot.cleanup();
+                        }
+                    });
+                }
+
+                try {
+                    chestBakedModel.render(renderPassInfo, vertexConsumer, renderPassInfo.packedLight(), renderPassInfo.packedOverlay(), color);
+                } finally {
+                    for (var chestBone : chestBakedModel.boneLookup().get().values()) {
+                        if (chestBone.frameSnapshot != null) {
+                            chestBone.frameSnapshot.cleanup();
+                        }
+                    }
+                }
             });
-        }
 
-        renderType = RenderType.entityCutoutNoCull(TEXTURE);
-        buffer = bufferSource.getBuffer(renderType);
-        var color = getRenderer().getRenderColor(animatable, partialTick, packedLight).argbInt();
-        getRenderer().reRender(chestBakedModel, poseStack, bufferSource, animatable, renderType, buffer, partialTick, packedLight, packedOverlay, color);
+            poseStack.popPose();
+        });
     }
 }

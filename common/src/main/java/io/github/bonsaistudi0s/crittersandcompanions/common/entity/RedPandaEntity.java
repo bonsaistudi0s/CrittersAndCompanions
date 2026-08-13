@@ -1,6 +1,16 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity;
 
-import net.minecraft.nbt.CompoundTag;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.BabyHealthPenaltyBehaviour;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.Behaviours;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.TameableBehaviour;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.SprintingFollowOwnerGoal;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.TamableLieOnBedGoal;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.TamableRelaxOnOwnerGoal;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.TamableSitOnBlockGoal;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.AnimalTags;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACEntities;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACSounds;
+import io.github.bonsaistudi0s.crittersandcompanions.common.util.EntityUtils;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -14,32 +24,28 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animatable.manager.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.object.PlayState;
+import software.bernie.geckolib.animation.state.AnimationTest;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
-
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.BabyHealthPenaltyBehaviour;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.Behaviours;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.TameableBehaviour;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.SprintingFollowOwnerGoal;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.TamableLieOnBedGoal;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.TamableRelaxOnOwnerGoal;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.TamableSitOnBlockGoal;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.AnimalTags;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACEntities;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACSounds;
-import io.github.bonsaistudi0s.crittersandcompanions.common.util.EntityUtils;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class RedPandaEntity extends TamableAnimal implements GeoEntity {
 
@@ -85,11 +91,13 @@ public class RedPandaEntity extends TamableAnimal implements GeoEntity {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 18.0D).add(Attributes.MOVEMENT_SPEED, 0.3D);
+        return Animal.createAnimalAttributes()
+                .add(Attributes.MAX_HEALTH, 18.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.3D);
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(SynchedEntityData.@NonNull Builder builder) {
         super.defineSynchedData(builder);
         builder.define(SLEEPING, false);
         builder.define(ALERT, false);
@@ -115,17 +123,17 @@ public class RedPandaEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
-        compound.putBoolean("Sleeping", this.isSleeping());
-        compound.putBoolean("Alert", this.isAlert());
+    protected void addAdditionalSaveData(@NonNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("Sleeping", this.isSleeping());
+        output.putBoolean("Alert", this.isAlert());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
-        this.setSleeping(compound.getBoolean("Sleeping"));
-        this.setAlert(compound.getBoolean("Alert"));
+    protected void readAdditionalSaveData(@NonNull ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setSleeping(input.getBooleanOr("Sleeping", false));
+        this.setAlert(input.getBooleanOr("Alert", false));
     }
 
     @Override
@@ -140,18 +148,18 @@ public class RedPandaEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    public int getBaseExperienceReward() {
+    protected int getBaseExperienceReward(@NonNull ServerLevel level) {
         return random.nextInt(2, 5);
     }
 
     @Override
-    public float getScale() {
-        return isBaby() ? 0.6F : 1.0F;
+    public float getAgeScale() {
+        return 1.0F;
     }
 
     @Override
-    public RedPandaEntity getBreedOffspring(ServerLevel level, AgeableMob ageableMob) {
-        return CACEntities.RED_PANDA.get().create(level);
+    public RedPandaEntity getBreedOffspring(@NonNull ServerLevel level, @NonNull AgeableMob ageableMob) {
+        return CACEntities.RED_PANDA.get().create(level, EntitySpawnReason.BREEDING);
     }
 
     @Override
@@ -165,7 +173,7 @@ public class RedPandaEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(@NonNull DamageSource damageSource) {
         return CACSounds.RED_PANDA_HURT.get();
     }
 
@@ -175,47 +183,49 @@ public class RedPandaEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor levelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, SpawnGroupData spawnGroupData) {
-        spawnGroupData = super.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, spawnGroupData);
-        if (mobSpawnType.equals(MobSpawnType.SPAWNER) && ((AgeableMobGroupData) spawnGroupData).getGroupSize() >= 2 && this.random.nextFloat() <= 0.4F) {
+    public @Nullable SpawnGroupData finalizeSpawn(@NonNull ServerLevelAccessor level, @NonNull DifficultyInstance difficulty, @NonNull EntitySpawnReason spawnReason, @Nullable SpawnGroupData spawnGroupData) {
+        spawnGroupData = super.finalizeSpawn(level, difficulty, spawnReason, spawnGroupData);
+        if (spawnReason.equals(EntitySpawnReason.SPAWNER) && ((AgeableMobGroupData) spawnGroupData).getGroupSize() >= 2 && this.random.nextFloat() <= 0.4F) {
             for (int i = 0; i < this.random.nextInt(1, 3); i++) {
-                RedPandaEntity baby = CACEntities.RED_PANDA.get().create(this.level());
-                baby.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
-                baby.setBaby(true);
-                levelAccessor.addFreshEntity(baby);
+                RedPandaEntity baby = CACEntities.RED_PANDA.get().create(this.level(), EntitySpawnReason.SPAWNER);
+                if (baby != null) {
+                    baby.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
+                    baby.setBaby(true);
+                    level.addFreshEntity(baby);
+                }
             }
         }
         return spawnGroupData;
     }
 
-    private PlayState predicate(AnimationState<?> event) {
-        var controller = event.getController();
+    private PlayState predicate(AnimationTest<?> event) {
+        var controller = event.controller();
 
         if (this.isAlert()) {
-            controller.transitionLength(TRANSITION_TICK_TIME);
+            controller.setTransitionTicks(TRANSITION_TICK_TIME);
             controller.setAnimation(ANGRY_ANIM);
         } else if (this.isInSittingPose()) {
-            controller.transitionLength(0);
+            controller.setTransitionTicks(0);
             controller.setAnimation(SIT_ANIM);
         } else if (this.isSleeping()) {
-            controller.transitionLength(0);
+            controller.setTransitionTicks(0);
             controller.setAnimation(SLEEP_ANIM);
         } else if (isInWater()) {
-            controller.transitionLength(TRANSITION_TICK_TIME);
+            controller.setTransitionTicks(TRANSITION_TICK_TIME);
             controller.setAnimation(SWIM_ANIM);
-        } else if (event.isMoving()) {
-            controller.transitionLength(TRANSITION_TICK_TIME);
+        } else if (EntityUtils.isMoving(this)) {
+            controller.setTransitionTicks(TRANSITION_TICK_TIME);
 
-            if (getDeltaMovement().length() >= 0.16F) {
+            if (EntityUtils.isMoving(this, 0.045)) {
                 controller.setAnimation(RUN_ANIM);
             } else {
                 controller.setAnimation(WALK_ANIM);
             }
         } else {
             if (event.isCurrentAnimation(SIT_ANIM) || event.isCurrentAnimation(SLEEP_ANIM)) {
-                controller.transitionLength(0);
+                controller.setTransitionTicks(0);
             } else {
-                controller.transitionLength(TRANSITION_TICK_TIME);
+                controller.setTransitionTicks(TRANSITION_TICK_TIME);
             }
 
             controller.setAnimation(IDLE_ANIM);
@@ -227,11 +237,11 @@ public class RedPandaEntity extends TamableAnimal implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "controller", TRANSITION_TICK_TIME, this::predicate));
+        controllers.add(new AnimationController<>("controller", TRANSITION_TICK_TIME, this::predicate));
     }
 
     @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
+    public @NonNull AnimatableInstanceCache getAnimatableInstanceCache() {
         return cache;
     }
 
@@ -279,7 +289,10 @@ public class RedPandaEntity extends TamableAnimal implements GeoEntity {
             if (!RedPandaEntity.this.isSleeping() && !RedPandaEntity.this.isInWater()) {
                 List<LivingEntity> nearAlerters = RedPandaEntity.this.level().getEntitiesOfClass(LivingEntity.class, RedPandaEntity.this.getBoundingBox().inflate(4.0D),
                         (livingEntity) -> RedPandaEntity.this.isTame() ? SCAREABLES.contains(livingEntity.getType()) && ((Mob) livingEntity).isAggressive() : livingEntity instanceof Player);
-                LivingEntity nearestAlerter = RedPandaEntity.this.level().getNearestEntity(nearAlerters, TargetingConditions.forNonCombat().range(4.0D), RedPandaEntity.this, RedPandaEntity.this.getX(), RedPandaEntity.this.getY(), RedPandaEntity.this.getZ());
+                LivingEntity nearestAlerter = null;
+                if (RedPandaEntity.this.level() instanceof ServerLevel serverLevel) {
+                    nearestAlerter = serverLevel.getNearestEntity(nearAlerters, TargetingConditions.forNonCombat().range(4.0D), RedPandaEntity.this, RedPandaEntity.this.getX(), RedPandaEntity.this.getY(), RedPandaEntity.this.getZ());
+                }
 
                 if (nearestAlerter != RedPandaEntity.this.alerter) {
                     RedPandaEntity.this.alerter = nearestAlerter;

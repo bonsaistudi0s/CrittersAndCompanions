@@ -1,0 +1,33 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "entries": [
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "crittersandcompanions:item/dumbo_octopus_bucket_1"
+        },
+        "threshold": 1.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "crittersandcompanions:item/dumbo_octopus_bucket_2"
+        },
+        "threshold": 2.0
+      },
+      {
+        "model": {
+          "type": "minecraft:model",
+          "model": "crittersandcompanions:item/dumbo_octopus_bucket_3"
+        },
+        "threshold": 3.0
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "crittersandcompanions:item/dumbo_octopus_bucket"
+    },
+    "property": "minecraft:custom_model_data"
+  }
+}

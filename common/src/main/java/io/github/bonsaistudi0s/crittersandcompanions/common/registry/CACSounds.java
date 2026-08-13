@@ -1,11 +1,10 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.registry;
 
-import net.minecraft.core.registries.Registries;
-import net.minecraft.sounds.SoundEvent;
-
 import dev.architectury.registry.registries.DeferredRegister;
 import dev.architectury.registry.registries.RegistrySupplier;
 import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.sounds.SoundEvent;
 
 public class CACSounds {
 

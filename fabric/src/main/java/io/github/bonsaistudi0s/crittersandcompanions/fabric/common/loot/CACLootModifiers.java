@@ -1,12 +1,13 @@
 package io.github.bonsaistudi0s.crittersandcompanions.fabric.common.loot;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACItems;
 import net.fabricmc.fabric.api.loot.v3.FabricLootPoolBuilder;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.fabricmc.fabric.mixin.loot.LootTableAccessor;
-import net.minecraft.advancements.critereon.ItemPredicate;
+import net.minecraft.advancements.criterion.ItemPredicate;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -22,25 +23,29 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACItems;
-
 public class CACLootModifiers {
 
     private static final ResourceKey<LootTable> OAK_LEAVES =
-            ResourceKey.create(Registries.LOOT_TABLE,
-                    ResourceLocation.withDefaultNamespace("blocks/oak_leaves"));
+            ResourceKey.create(
+                    Registries.LOOT_TABLE,
+                    Identifier.withDefaultNamespace("blocks/oak_leaves")
+            );
 
     public static void register() {
         // should always reflect the values in crittersandcompanions/loot_modifiers/..
 
-        addEntriesTo(BuiltInLootTables.FISHING_FISH, 0, builder -> {
-            builder.accept(5, new ItemStack(CACItems.CLAM.get()));
-            builder.accept(5, new ItemStack(CACItems.KOI_FISH.get()));
-        });
+        addEntriesTo(
+                BuiltInLootTables.FISHING_FISH, 0, builder -> {
+                    builder.accept(5, new ItemStack(CACItems.CLAM.get()));
+                    builder.accept(5, new ItemStack(CACItems.KOI_FISH.get()));
+                }
+        );
 
-        addEntriesTo(EntityType.DROWNED.getDefaultLootTable(), 0, builder -> {
-            builder.accept(1, new ItemStack(CACItems.CLAM.get()));
-        });
+        addEntriesTo(
+                EntityType.DROWNED.getDefaultLootTable().orElseThrow(), 0, builder -> {
+                    builder.accept(1, new ItemStack(CACItems.CLAM.get()));
+                }
+        );
 
         LootTableEvents.MODIFY.register((key, builder, source, provider) -> {
             if (key.equals(BuiltInLootTables.SHIPWRECK_TREASURE)
@@ -66,7 +71,8 @@ public class CACLootModifiers {
                                 .setRolls(ConstantValue.exactly(1F))
                                 .when(InvertedLootItemCondition.invert(
                                         AnyOfCondition.anyOf(
-                                                MatchTool.toolMatches(ItemPredicate.Builder.item().of(Items.SHEARS)),
+                                                MatchTool.toolMatches(ItemPredicate.Builder.item().of(
+                                                        provider.lookupOrThrow(Registries.ITEM), Items.SHEARS)),
                                                 BonusLevelTableCondition.bonusLevelFlatChance(
                                                         silkTouchHolder,
                                                         0.0f,

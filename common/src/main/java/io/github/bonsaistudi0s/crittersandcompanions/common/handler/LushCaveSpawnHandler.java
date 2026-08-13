@@ -1,25 +1,24 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.handler;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.random.Weighted;
 import net.minecraft.util.random.WeightedRandom;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.phys.AABB;
-
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACTags;
 
 public class LushCaveSpawnHandler {
 
@@ -31,12 +30,12 @@ public class LushCaveSpawnHandler {
     private static final int GROUP_MEMBER_RADIUS = 2;
 
     private static int tickCount = 0;
-    private static final List<MobSpawnSettings.SpawnerData> spawnerData = new ArrayList<>();
+    private static final List<Weighted<MobSpawnSettings.SpawnerData>> spawnerData = new ArrayList<>();
     private static final Set<EntityType<?>> entityTypeSet = new HashSet<>();
 
-    public static void addSpawnerData(MobSpawnSettings.SpawnerData data) {
-        spawnerData.add(data);
-        entityTypeSet.add(data.type);
+    public static void addSpawnerData(MobSpawnSettings.SpawnerData data, int weight) {
+        spawnerData.add(new Weighted<>(data, weight));
+        entityTypeSet.add(data.type());
     }
 
     public static void tick(MinecraftServer server) {
@@ -67,18 +66,19 @@ public class LushCaveSpawnHandler {
 
         var random = level.getRandom();
 
-        var selected = WeightedRandom.getRandomItem(random, spawnerData).orElse(null);
-        if (selected == null) {
+        var selectedWrapper = WeightedRandom.getRandomItem(random, spawnerData, Weighted::weight).orElse(null);
+        if (selectedWrapper == null) {
             return;
         }
 
-        var entityType = selected.type;
+        var selected = selectedWrapper.value();
+        var entityType = selected.type();
         var anchorPos = findAnchorPosition(level, playerPos, entityType);
         if (anchorPos == null) {
             return;
         }
 
-        var groupSize = Mth.randomBetweenInclusive(random, selected.minCount, selected.maxCount);
+        var groupSize = Mth.randomBetweenInclusive(random, selected.minCount(), selected.maxCount());
         SpawnGroupData groupData = null;
         for (var i = 0; i < groupSize; i++) {
             var spawnPos = (i == 0) ? anchorPos : findGroupMemberPosition(level, anchorPos, entityType);
@@ -86,7 +86,7 @@ public class LushCaveSpawnHandler {
                 continue;
             }
 
-            groupData = spawnEntity(level, selected.type, spawnPos, random, groupData);
+            groupData = spawnEntity(level, selected.type(), spawnPos, random, groupData);
         }
     }
 
@@ -95,7 +95,7 @@ public class LushCaveSpawnHandler {
             return candidate;
         }
 
-        while (candidate.getY() > level.getMinBuildHeight() && level.getBlockState(candidate).getCollisionShape(level, candidate).isEmpty() && level.getFluidState(candidate).isEmpty()) {
+        while (candidate.getY() > level.getMinY() && level.getBlockState(candidate).getCollisionShape(level, candidate).isEmpty() && level.getFluidState(candidate).isEmpty()) {
             candidate = candidate.below();
         }
 
@@ -158,7 +158,7 @@ public class LushCaveSpawnHandler {
             return false;
         }
 
-        return SpawnPlacements.isSpawnPositionOk(entityType, level, pos) && SpawnPlacements.checkSpawnRules((EntityType<?>) entityType, level, MobSpawnType.NATURAL, pos, level.getRandom());
+        return SpawnPlacements.isSpawnPositionOk(entityType, level, pos) && SpawnPlacements.checkSpawnRules((EntityType<?>) entityType, level, EntitySpawnReason.NATURAL, pos, level.getRandom());
     }
 
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
@@ -168,19 +168,19 @@ public class LushCaveSpawnHandler {
 
     @Nullable
     private static SpawnGroupData spawnEntity(ServerLevel level, EntityType<?> type, BlockPos pos, RandomSource random, @Nullable SpawnGroupData groupData) {
-        var mob = (Mob) type.create(level);
+        var mob = (Mob) type.create(level, EntitySpawnReason.NATURAL);
         if (mob == null) {
             return groupData;
         }
 
-        mob.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, random.nextFloat() * 360f, 0f);
+        mob.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, random.nextFloat() * 360f, 0f);
 
         if (!level.isUnobstructed(mob)) {
             mob.discard();
             return groupData;
         }
 
-        groupData = mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), MobSpawnType.NATURAL, groupData);
+        groupData = mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.NATURAL, groupData);
         level.addFreshEntityWithPassengers(mob);
         return groupData;
     }

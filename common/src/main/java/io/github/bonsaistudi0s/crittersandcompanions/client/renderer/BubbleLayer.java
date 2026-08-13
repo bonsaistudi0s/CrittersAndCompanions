@@ -1,41 +1,51 @@
 package io.github.bonsaistudi0s.crittersandcompanions.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-
-import net.minecraft.client.model.PlayerModel;
-import net.minecraft.client.model.geom.EntityModelSet;
-import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.entity.RenderLayerParent;
-import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.player.Player;
-
 import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
 import io.github.bonsaistudi0s.crittersandcompanions.client.model.BubbleModel;
 import io.github.bonsaistudi0s.crittersandcompanions.common.extension.IBubbleState;
+import net.minecraft.client.model.geom.EntityModelSet;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
+import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.NonNull;
 
-public class BubbleLayer extends RenderLayer<Player, PlayerModel<Player>> {
+public class BubbleLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
+
     public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(CrittersAndCompanions.createId("bubble"), "main");
-    private static final ResourceLocation TEXTURE = CrittersAndCompanions.createId("textures/entity/bubble.png");
-    private final BubbleModel<Player> bubbleModel;
+    private static final Identifier TEXTURE = CrittersAndCompanions.createId("textures/entity/bubble.png");
+    private final BubbleModel bubbleModel;
 
-    public BubbleLayer(RenderLayerParent<Player, PlayerModel<Player>> parent, EntityModelSet modelSet) {
+    public BubbleLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent, EntityModelSet modelSet) {
         super(parent);
-        this.bubbleModel = new BubbleModel<>(modelSet.bakeLayer(LAYER_LOCATION));
+        this.bubbleModel = new BubbleModel(modelSet.bakeLayer(LAYER_LOCATION));
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, Player player, float limbSwing, float limbSwingAmount, float p_117355_, float ageInTicks, float netHeadYaw, float headPitch) {
-        if (!(player instanceof IBubbleState bubbleState)) return;
-        if (bubbleState.isBubbleActive()) {
-            VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.entityCutout(TEXTURE));
-            this.bubbleModel.bubble.copyFrom(this.getParentModel().head);
-            this.bubbleModel.setupAnim(player, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-            this.bubbleModel.renderToBuffer(poseStack, vertexConsumer, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-        }
+    public void submit(@NonNull PoseStack poseStack, @NonNull SubmitNodeCollector nodeCollector, int packedLight, @NonNull AvatarRenderState renderState, float yRot, float xRot) {
+        if (!((IBubbleState) renderState).isBubbleActive()) return;
+
+        poseStack.pushPose();
+
+        var entityModel = this.getParentModel();
+        entityModel.root().translateAndRotate(poseStack);
+        entityModel.translateToHead(poseStack);
+
+        this.bubbleModel.setupAnim(renderState);
+
+        this.bubbleModel.bubble.x = 0;
+        this.bubbleModel.bubble.y = 0;
+        this.bubbleModel.bubble.z = 0;
+        this.bubbleModel.bubble.xRot = 0;
+        this.bubbleModel.bubble.yRot = 0;
+        this.bubbleModel.bubble.zRot = 0;
+
+        renderColoredCutoutModel(this.bubbleModel, TEXTURE, poseStack, nodeCollector, packedLight, renderState, 0xFFFFFFFF, 0);
+
+        poseStack.popPose();
     }
 }

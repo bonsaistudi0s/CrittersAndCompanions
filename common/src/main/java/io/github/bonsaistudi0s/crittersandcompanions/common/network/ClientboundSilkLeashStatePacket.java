@@ -1,23 +1,19 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.network;
 
+import dev.architectury.networking.NetworkManager;
+import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
+import io.github.bonsaistudi0s.crittersandcompanions.common.extension.ISilkLeashState;
+import it.unimi.dsi.fastutil.ints.IntList;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-
-import dev.architectury.networking.NetworkManager;
-import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
-import io.github.bonsaistudi0s.crittersandcompanions.common.extension.ISilkLeashState;
-import it.unimi.dsi.fastutil.ints.IntList;
 
 public record ClientboundSilkLeashStatePacket(List<LeashData> leashDataList) implements CustomPacketPayload {
 

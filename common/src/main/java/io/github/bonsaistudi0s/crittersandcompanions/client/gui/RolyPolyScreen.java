@@ -1,24 +1,23 @@
 package io.github.bonsaistudi0s.crittersandcompanions.client.gui;
 
-import static io.github.bonsaistudi0s.crittersandcompanions.common.menu.RolyPolyMenu.PLAYER_INV_START_Y;
-
+import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
+import io.github.bonsaistudi0s.crittersandcompanions.common.menu.RolyPolyMenu;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
-
 import org.jetbrains.annotations.NotNull;
 
-import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
-import io.github.bonsaistudi0s.crittersandcompanions.common.menu.RolyPolyMenu;
+import static io.github.bonsaistudi0s.crittersandcompanions.common.menu.RolyPolyMenu.PLAYER_INV_START_Y;
 
 public class RolyPolyScreen extends AbstractContainerScreen<RolyPolyMenu> {
 
-    private static final ResourceLocation TEXTURE =
+    private static final Identifier TEXTURE =
             CrittersAndCompanions.createId("textures/gui/roly_poly_chest.png");
 
     private static final int BUTTON_X = 152;
@@ -58,7 +57,7 @@ public class RolyPolyScreen extends AbstractContainerScreen<RolyPolyMenu> {
 
     @Override
     protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
-        guiGraphics.blit(TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0f, 0f, imageWidth, imageHeight, 256, 256);
     }
 
     @Override

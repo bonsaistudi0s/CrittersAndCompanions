@@ -1,8 +1,7 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal;
 
-import net.minecraft.world.entity.ai.goal.FollowParentGoal;
-
 import io.github.bonsaistudi0s.crittersandcompanions.common.entity.OtterEntity;
+import net.minecraft.world.entity.ai.goal.FollowParentGoal;
 
 public class OtterFollowParentGoal extends FollowParentGoal {
     private final OtterEntity otter;

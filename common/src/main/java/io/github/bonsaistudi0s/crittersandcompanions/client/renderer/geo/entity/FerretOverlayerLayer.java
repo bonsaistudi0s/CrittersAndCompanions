@@ -1,34 +1,37 @@
 package io.github.bonsaistudi0s.crittersandcompanions.client.renderer.geo.entity;
 
 import com.google.common.collect.ImmutableMap;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
+import io.github.bonsaistudi0s.crittersandcompanions.client.model.geo.AgingGeoModel;
+import io.github.bonsaistudi0s.crittersandcompanions.common.api.CACColors;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.FerretEntity;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.DyeColor;
-
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
+import software.bernie.geckolib.constant.dataticket.DataTicket;
+import software.bernie.geckolib.renderer.base.GeoRenderState;
+import software.bernie.geckolib.renderer.base.GeoRenderer;
+import software.bernie.geckolib.renderer.base.RenderPassInfo;
+import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 import java.util.Map;
 
-import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
-import io.github.bonsaistudi0s.crittersandcompanions.common.api.CACColors;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.FerretEntity;
-import software.bernie.geckolib.cache.object.BakedGeoModel;
-import software.bernie.geckolib.renderer.GeoRenderer;
-import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
+@NullMarked
+public class FerretOverlayerLayer<R extends LivingEntityRenderState & GeoRenderState> extends GeoRenderLayer<FerretEntity, Void, R> {
 
-public class FerretOverlayerLayer extends GeoRenderLayer<FerretEntity> {
+    public static final DataTicket<DyeColor> COLLAR_COLOR = DataTicket.create("collar_color", DyeColor.class);
 
-    private static final Map<DyeColor, ResourceLocation> TEXTURES = createTextures(false);
-    private static final Map<DyeColor, ResourceLocation> BABY_TEXTURES = createTextures(true);
+    private static final Map<DyeColor, Identifier> TEXTURES = createTextures(false);
+    private static final Map<DyeColor, Identifier> BABY_TEXTURES = createTextures(true);
 
-    private static Map<DyeColor, ResourceLocation> createTextures(boolean baby) {
+    private static Map<DyeColor, Identifier> createTextures(boolean baby) {
         var base = baby ? "baby_ferret" : "ferret";
 
-        var map = new ImmutableMap.Builder<DyeColor, ResourceLocation>();
+        var map = new ImmutableMap.Builder<DyeColor, Identifier>();
         CACColors.supported().forEach(dye -> {
             var id = CrittersAndCompanions.createId("textures/entity/%s_tamed_overlay_%s.png".formatted(base, dye.getSerializedName()));
             map.put(dye, id);
@@ -36,26 +39,34 @@ public class FerretOverlayerLayer extends GeoRenderLayer<FerretEntity> {
         return map.build();
     }
 
-    public FerretOverlayerLayer(GeoRenderer<FerretEntity> renderer) {
+    public FerretOverlayerLayer(GeoRenderer<FerretEntity, Void, R> renderer) {
         super(renderer);
     }
 
     @Override
+    public void addRenderData(FerretEntity animatable, @Nullable Void relatedObject, R renderState, float partialTick) {
+        var collarColor = animatable.getCollarColor();
+        if (collarColor != null) {
+            renderState.addGeckolibData(COLLAR_COLOR, collarColor);
+        }
+    }
+
     @Nullable
-    protected ResourceLocation getTextureResource(FerretEntity animatable) {
-        var color = animatable.getCollarColor();
+    protected Identifier getOverlayTexture(R renderState) {
+        var color = renderState.getGeckolibData(COLLAR_COLOR);
         if (color == null) return null;
-        var map = animatable.isBaby() ? BABY_TEXTURES : TEXTURES;
+        var map = renderState.getOrDefaultGeckolibData(AgingGeoModel.IS_BABY, false) ? BABY_TEXTURES : TEXTURES;
         return map.get(color);
     }
 
     @Override
-    public void render(PoseStack poseStack, FerretEntity animatable, BakedGeoModel bakedModel, @Nullable RenderType renderType, MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
-        var texture = getTextureResource(animatable);
+    public void submitRenderTask(RenderPassInfo<R> renderPassInfo, SubmitNodeCollector renderTasks) {
+        if (!renderPassInfo.willRender()) return;
+        
+        var texture = getOverlayTexture(renderPassInfo.renderState());
         if (texture == null) return;
-        renderType = RenderType.entityCutout(texture);
-        buffer = bufferSource.getBuffer(renderType);
-        var color = getRenderer().getRenderColor(animatable, partialTick, packedLight).argbInt();
-        getRenderer().reRender(bakedModel, poseStack, bufferSource, animatable, renderType, buffer, partialTick, packedLight, packedOverlay, color);
+        
+        var renderType = RenderTypes.entityCutout(texture);
+        this.renderer.submitRenderTasks(renderPassInfo, renderTasks.order(1), renderType);
     }
 }

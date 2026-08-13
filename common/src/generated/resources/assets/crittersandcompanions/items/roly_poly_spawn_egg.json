@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "crittersandcompanions:item/roly_poly_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -7239808
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -11646643
+      }
+    ]
+  }
+}

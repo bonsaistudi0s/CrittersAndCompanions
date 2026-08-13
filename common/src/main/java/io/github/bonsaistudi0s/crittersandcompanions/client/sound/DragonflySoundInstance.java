@@ -1,11 +1,10 @@
 package io.github.bonsaistudi0s.crittersandcompanions.client.sound;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.DragonflyEntity;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACSounds;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundSource;
-
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.DragonflyEntity;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACSounds;
 
 public class DragonflySoundInstance extends AbstractTickableSoundInstance {
     private final DragonflyEntity dragonfly;

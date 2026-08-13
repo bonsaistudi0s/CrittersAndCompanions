@@ -1,14 +1,12 @@
 package io.github.bonsaistudi0s.crittersandcompanions.fabric.common.mixin;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.block.SeaBunnySlimeBlock;
 import net.minecraft.world.level.block.piston.PistonStructureResolver;
 import net.minecraft.world.level.block.state.BlockState;
-
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
-import io.github.bonsaistudi0s.crittersandcompanions.common.block.SeaBunnySlimeBlock;
 
 @Mixin(PistonStructureResolver.class)
 public class PistonStructureResolverMixin {

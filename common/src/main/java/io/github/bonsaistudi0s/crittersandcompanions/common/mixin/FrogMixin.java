@@ -1,14 +1,12 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.mixin;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.DragonflyEntity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.frog.Frog;
-
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.DragonflyEntity;
 
 @Mixin(Frog.class)
 public class FrogMixin {

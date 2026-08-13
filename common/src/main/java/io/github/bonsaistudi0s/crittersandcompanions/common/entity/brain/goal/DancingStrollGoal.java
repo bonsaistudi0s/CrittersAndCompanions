@@ -1,10 +1,9 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal;
 
-import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
-
 import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.BehaviourDriven;
 import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.DancingBehaviour;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 
 public class DancingStrollGoal<T extends PathfinderMob & BehaviourDriven> extends WaterAvoidingRandomStrollGoal {
     private final DancingBehaviour behaviour;

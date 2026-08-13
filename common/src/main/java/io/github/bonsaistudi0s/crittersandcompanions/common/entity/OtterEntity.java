@@ -1,10 +1,18 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.OtterNavigation;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.BabyHealthPenaltyBehaviour;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.Behaviours;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.control.OtterLookControl;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.control.OtterMoveControl;
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.*;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.*;
+import io.github.bonsaistudi0s.crittersandcompanions.common.util.EntityUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -25,9 +33,9 @@ import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
-import net.minecraft.world.entity.animal.AbstractFish;
-import net.minecraft.world.entity.animal.AbstractSchoolingFish;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.fish.AbstractFish;
+import net.minecraft.world.entity.animal.fish.AbstractSchoolingFish;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -36,34 +44,33 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
-
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.OtterNavigation;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.BabyHealthPenaltyBehaviour;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.Behaviours;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.control.OtterLookControl;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.control.OtterMoveControl;
-import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.*;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.*;
-import io.github.bonsaistudi0s.crittersandcompanions.common.util.EntityUtils;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.*;
-import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animatable.manager.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.object.PlayState;
+import software.bernie.geckolib.animation.state.AnimationTest;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class OtterEntity extends Animal implements GeoEntity {
+
     private static final EntityDataAccessor<Boolean> FLOATING = SynchedEntityData.defineId(OtterEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> EATING = SynchedEntityData.defineId(OtterEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final RawAnimation SWIM_2_ANIM = RawAnimation.begin().thenLoop("swim_2");
-    private static final RawAnimation STANDING_EAT_CLAM_ANIM = RawAnimation.begin().then("standing_eat_clam", Animation.LoopType.PLAY_ONCE);
-    private static final RawAnimation STANDING_EAT_ANIM = RawAnimation.begin().then("standing_eat", Animation.LoopType.PLAY_ONCE);
+    private static final RawAnimation STANDING_EAT_CLAM_ANIM = RawAnimation.begin().thenPlay("standing_eat_clam");
+    private static final RawAnimation STANDING_EAT_ANIM = RawAnimation.begin().thenPlay("standing_eat");
     private static final RawAnimation SWIM_ANIM = RawAnimation.begin().thenLoop("swim");
     private static final RawAnimation RUN_ANIM = RawAnimation.begin().thenLoop("run");
     private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("walk");
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
-    private static final RawAnimation FLOATING_EAT_ANIM = RawAnimation.begin().then("floating_eat", Animation.LoopType.PLAY_ONCE);
+    private static final RawAnimation FLOATING_EAT_ANIM = RawAnimation.begin().thenPlay("floating_eat");
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 
@@ -86,15 +93,19 @@ public class OtterEntity extends Animal implements GeoEntity {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 16.0D).add(Attributes.MOVEMENT_SPEED, 0.25D).add(Attributes.ATTACK_DAMAGE, 3.0D);
+        return Animal.createAnimalAttributes()
+                .add(Attributes.MAX_HEALTH, 16.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.25D)
+                .add(Attributes.ATTACK_DAMAGE, 3.0D)
+                .add(CACAttributes.getSwimSpeed(), 1.0D);
     }
 
-    public static boolean checkOtterSpawnRules(EntityType<OtterEntity> entityType, LevelAccessor levelAccessor, MobSpawnType spawnType, BlockPos blockPos, RandomSource random) {
+    public static boolean checkOtterSpawnRules(EntityType<OtterEntity> entityType, LevelAccessor levelAccessor, EntitySpawnReason spawnType, BlockPos blockPos, RandomSource random) {
         return blockPos.getY() > levelAccessor.getSeaLevel() - 16;
     }
 
     @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+    protected void defineSynchedData(SynchedEntityData.@NonNull Builder builder) {
         super.defineSynchedData(builder);
         builder.define(FLOATING, false);
         builder.define(EATING, false);
@@ -103,7 +114,7 @@ public class OtterEntity extends Animal implements GeoEntity {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new OtterPanicGoal(this, 1.6F));
-        this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Player.class, 32.0F, 0.9D, 1.5D, (livingEntity -> livingEntity.equals(this.getLastHurtMob()))));
+        this.goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Player.class, 32.0F, 0.9D, 1.5D, livingEntity -> this.getLastHurtMob() != null && livingEntity.equals(this.getLastHurtMob())));
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2D, true));
         this.goalSelector.addGoal(3, new GoToSurfaceGoal(this, 60));
         this.goalSelector.addGoal(4, new OtterBreedGoal(this));
@@ -113,7 +124,7 @@ public class OtterEntity extends Animal implements GeoEntity {
         this.goalSelector.addGoal(8, new OtterLookAtPlayerGoal(this));
         this.goalSelector.addGoal(9, new OtterRandomLookAroundGoal(this));
 
-        this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, AbstractFish.class, 20, false, false, (fish) -> fish instanceof AbstractSchoolingFish && this.getHuntDelay() <= 0));
+        this.targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, AbstractFish.class, 20, false, false, (fish, level) -> fish instanceof AbstractSchoolingFish && this.getHuntDelay() <= 0));
     }
 
     @Override
@@ -122,35 +133,35 @@ public class OtterEntity extends Animal implements GeoEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
-        compound.putInt("HuntDelay", this.getHuntDelay());
-        compound.putBoolean("Floating", this.isFloating());
-        compound.putInt("FloatTime", this.floatTime);
-        compound.putBoolean("Eating", this.isEating());
-        compound.putInt("EatDelay", this.eatDelay);
+    protected void addAdditionalSaveData(@NonNull ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("HuntDelay", this.getHuntDelay());
+        output.putBoolean("Floating", this.isFloating());
+        output.putInt("FloatTime", this.floatTime);
+        output.putBoolean("Eating", this.isEating());
+        output.putInt("EatDelay", this.eatDelay);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
-        this.huntDelay = compound.getInt("HuntDelay");
-        this.setFloating(compound.getBoolean("Floating"));
-        this.floatTime = compound.getInt("FloatTime");
-        this.setEating(compound.getBoolean("Eating"));
-        this.eatDelay = compound.getInt("EatDelay");
+    protected void readAdditionalSaveData(@NonNull ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.huntDelay = input.getIntOr("HuntDelay", 0);
+        this.setFloating(input.getBooleanOr("Floating", false));
+        this.floatTime = input.getIntOr("FloatTime", 0);
+        this.setEating(input.getBooleanOr("Eating", false));
+        this.eatDelay = input.getIntOr("EatDelay", 0);
     }
 
     @Override
-    public void awardKillScore(Entity killedEntity, int i, DamageSource damageSource) {
-        super.awardKillScore(killedEntity, i, damageSource);
-        if (killedEntity instanceof AbstractSchoolingFish) {
+    public void awardKillScore(@NonNull Entity entity, @NonNull DamageSource damageSource) {
+        super.awardKillScore(entity, damageSource);
+        if (entity instanceof AbstractSchoolingFish) {
             this.huntDelay = 6000;
         }
     }
 
     @Override
-    protected int getBaseExperienceReward() {
+    protected int getBaseExperienceReward(@NonNull ServerLevel level) {
         return this.random.nextInt(3, 7);
     }
 
@@ -159,7 +170,9 @@ public class OtterEntity extends Animal implements GeoEntity {
         super.baseTick();
         if (this.getLastHurtMob() != null) {
             if (this.tickCount - this.getLastHurtMobTimestamp() > 100) {
-                this.setLastHurtMob(null);
+                // In 1.21.2+, setLastHurtMob is @NotNull. We suppress the warning or cast to Entity.
+                //noinspection DataFlowIssue
+                this.setLastHurtMob((Entity) null);
             }
         }
 
@@ -183,7 +196,7 @@ public class OtterEntity extends Animal implements GeoEntity {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (this.isAlive() && this.isControlledByLocalInstance()) {
+        if (this.isAlive() && !this.level().isClientSide()) {
             if (this.isFloating()) {
                 this.setDeltaMovement(this.getDeltaMovement().multiply(1.0D, 0.0D, 1.0D));
                 this.setYya(0.0F);
@@ -261,18 +274,13 @@ public class OtterEntity extends Animal implements GeoEntity {
             itemStack.shrink(1);
             return itemStack;
         } else {
-            var initialCount = itemStack.getCount();
-            var result = eat(level, itemStack);
-            if (result.getCount() == initialCount) {
-                result.shrink(1);
+            var foodProperties = itemStack.get(DataComponents.FOOD);
+            if (foodProperties != null) {
+                this.heal((float) foodProperties.nutrition());
             }
-            return result;
+            itemStack.shrink(1);
+            return itemStack;
         }
-    }
-
-    @Override
-    public float getScale() {
-        return this.isBaby() ? 0.6F : 1.0F;
     }
 
     private static ItemStack removeOneItemFromItemEntity(ItemEntity itemEntity) {
@@ -289,31 +297,31 @@ public class OtterEntity extends Animal implements GeoEntity {
     }
 
     @Override
-    protected void pickUpItem(ItemEntity itemEntity) {
-        if (this.rejectedItem(itemEntity)) {
+    protected void pickUpItem(@NonNull ServerLevel level, @NonNull ItemEntity entity) {
+        if (this.rejectedItem(entity)) {
             return;
         }
 
-        var taken = removeOneItemFromItemEntity(itemEntity);
+        var taken = removeOneItemFromItemEntity(entity);
 
-        var equippedWithStack = this.equipItemIfPossible(taken);
+        var equippedWithStack = this.equipItemIfPossible(level, taken);
         if (!equippedWithStack.isEmpty()) {
-            this.onItemPickup(itemEntity);
-            this.take(itemEntity, equippedWithStack.getCount());
+            this.onItemPickup(entity);
+            this.take(entity, equippedWithStack.getCount());
         }
     }
 
     @Override
-    public boolean wantsToPickUp(ItemStack stack) {
+    public boolean wantsToPickUp(@NonNull ServerLevel level, @NonNull ItemStack stack) {
         if (!getMainHandItem().isEmpty()) {
             return false;
         }
 
-        return super.wantsToPickUp(stack);
+        return super.wantsToPickUp(level, stack);
     }
 
     @Override
-    protected PathNavigation createNavigation(Level level) {
+    protected @NonNull PathNavigation createNavigation(@NonNull Level level) {
         return new OtterNavigation(this, level);
     }
 
@@ -323,14 +331,13 @@ public class OtterEntity extends Animal implements GeoEntity {
     }
 
     @Override
-    protected void jumpInLiquid(TagKey<Fluid> fluidTag) {
+    protected void jumpInLiquid(@NonNull TagKey<Fluid> fluidTag) {
         this.setDeltaMovement(this.getDeltaMovement().add(0.0D, (double) 0.08F * this.getAttribute(CACAttributes.getSwimSpeed()).getValue(), 0.0D));
     }
 
-
     @Override
-    public void travel(Vec3 speed) {
-        if (this.isControlledByLocalInstance() && this.isInWater()) {
+    public void travel(@NonNull Vec3 speed) {
+        if (!this.level().isClientSide() && this.isInWater()) {
             this.moveRelative(this.getSpeed(), speed);
             this.move(MoverType.SELF, this.getDeltaMovement());
             this.setDeltaMovement(this.getDeltaMovement().scale(0.9D));
@@ -341,7 +348,7 @@ public class OtterEntity extends Animal implements GeoEntity {
     }
 
     @Override
-    public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
+    public @NonNull InteractionResult mobInteract(Player player, @NonNull InteractionHand interactionHand) {
         ItemStack handStack = player.getItemInHand(interactionHand);
         if (!this.isEating() && this.isFood(handStack)) {
             this.setItemInHand(InteractionHand.MAIN_HAND, handStack.split(1));
@@ -352,7 +359,7 @@ public class OtterEntity extends Animal implements GeoEntity {
     }
 
     @Override
-    public boolean canHoldItem(ItemStack itemStack) {
+    public boolean canHoldItem(@NonNull ItemStack itemStack) {
         return this.isFood(itemStack) && this.isHungryAt(itemStack);
     }
 
@@ -367,13 +374,13 @@ public class OtterEntity extends Animal implements GeoEntity {
     }
 
     @Override
-    public OtterEntity getBreedOffspring(ServerLevel level, AgeableMob ageableMob) {
-        return CACEntities.OTTER.get().create(level);
+    public OtterEntity getBreedOffspring(@NonNull ServerLevel level, @NonNull AgeableMob ageableMob) {
+        return CACEntities.OTTER.get().create(level, EntitySpawnReason.BREEDING);
     }
 
     @Override
-    public boolean doHurtTarget(Entity entity) {
-        if (super.doHurtTarget(entity)) {
+    public boolean doHurtTarget(@NonNull ServerLevel level, @NonNull Entity source) {
+        if (super.doHurtTarget(level, source)) {
             this.playSound(CACSounds.BITE_ATTACK.get(), this.getSoundVolume(), this.getVoicePitch());
             return true;
         } else {
@@ -387,12 +394,12 @@ public class OtterEntity extends Animal implements GeoEntity {
     }
 
     @Override
-    protected SoundEvent getSwimSound() {
+    protected @NonNull SoundEvent getSwimSound() {
         return CACSounds.OTTER_SWIM.get();
     }
 
     @Override
-    protected SoundEvent getHurtSound(DamageSource damageSource) {
+    protected SoundEvent getHurtSound(@NonNull DamageSource damageSource) {
         return CACSounds.OTTER_HURT.get();
     }
 
@@ -402,20 +409,22 @@ public class OtterEntity extends Animal implements GeoEntity {
     }
 
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor levelAccessor, DifficultyInstance difficultyInstance, MobSpawnType mobSpawnType, SpawnGroupData spawnGroupData) {
-        spawnGroupData = super.finalizeSpawn(levelAccessor, difficultyInstance, mobSpawnType, spawnGroupData);
-        if (mobSpawnType.equals(MobSpawnType.SPAWNER) && this.random.nextFloat() <= 0.2F) {
+    public @Nullable SpawnGroupData finalizeSpawn(@NonNull ServerLevelAccessor level, @NonNull DifficultyInstance difficulty, @NonNull EntitySpawnReason spawnReason, @Nullable SpawnGroupData spawnGroupData) {
+        spawnGroupData = super.finalizeSpawn(level, difficulty, spawnReason, spawnGroupData);
+        if (spawnReason.equals(EntitySpawnReason.SPAWNER) && this.random.nextFloat() <= 0.2F) {
             for (int i = 0; i < this.random.nextInt(1, 4); i++) {
-                OtterEntity baby = CACEntities.OTTER.get().create(this.level());
-                baby.moveTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
-                baby.setBaby(true);
-                levelAccessor.addFreshEntity(baby);
+                OtterEntity baby = CACEntities.OTTER.get().create(this.level(), EntitySpawnReason.SPAWNER);
+                if (baby != null) {
+                    baby.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
+                    baby.setBaby(true);
+                    level.addFreshEntity(baby);
+                }
             }
         }
         return spawnGroupData;
     }
 
-    private RawAnimation animation(AnimationState<?> event) {
+    private RawAnimation animation(AnimationTest<?> animatable) {
         if (isFloating()) {
             return SWIM_2_ANIM;
         }
@@ -432,7 +441,7 @@ public class OtterEntity extends Animal implements GeoEntity {
             return SWIM_ANIM;
         }
 
-        if (event.isMoving()) {
+        if (animatable.isMoving()) {
             if (getDeltaMovement().length() >= 0.18F) {
                 return RUN_ANIM;
             } else {
@@ -443,28 +452,28 @@ public class OtterEntity extends Animal implements GeoEntity {
         return IDLE_ANIM;
     }
 
-    private PlayState predicate(AnimationState<?> event) {
-        event.getController().setAnimation(animation(event));
+    private PlayState predicate(AnimationTest<?> animatable) {
+        animatable.controller().setAnimation(animation(animatable));
         return PlayState.CONTINUE;
     }
 
-    private PlayState floatingHandsPredicate(AnimationState<?> event) {
+    private PlayState floatingHandsPredicate(AnimationTest<?> animatable) {
         if (isFloating() && isEating()) {
-            event.getController().setAnimation(FLOATING_EAT_ANIM);
+            animatable.controller().setAnimation(FLOATING_EAT_ANIM);
             return PlayState.CONTINUE;
         }
-        event.getController().forceAnimationReset();
+        animatable.controller().reset();
         return PlayState.STOP;
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "controller", 4, this::predicate));
-        controllers.add(new AnimationController<>(this, "floating_hands_controller", 4, this::floatingHandsPredicate));
+        controllers.add(new AnimationController<>("controller", 4, this::predicate));
+        controllers.add(new AnimationController<>("floating_hands_controller", 4, this::floatingHandsPredicate));
     }
 
     @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
+    public @NonNull AnimatableInstanceCache getAnimatableInstanceCache() {
         return cache;
     }
 
@@ -545,7 +554,7 @@ public class OtterEntity extends Animal implements GeoEntity {
     }
 
     @Override
-    protected Vec3i getPickupReach() {
+    protected @NonNull Vec3i getPickupReach() {
         if (isUnderWater()) return UNDERWATER_PICKUP_REACH;
         return super.getPickupReach();
     }
@@ -555,4 +564,8 @@ public class OtterEntity extends Animal implements GeoEntity {
         return false;
     }
 
+    @Override
+    public float getAgeScale() {
+        return 1.0F;
+    }
 }

@@ -12,6 +12,7 @@ import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Ghast;
@@ -24,6 +25,7 @@ import net.minecraft.world.phys.Vec3;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 
 import io.github.bonsaistudi0s.crittersandcompanions.common.entity.animation.BugAnimations;
 import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.*;
@@ -36,8 +38,7 @@ import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACSounds;
 import io.github.bonsaistudi0s.crittersandcompanions.common.util.EntityUtils;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animatable.manager.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class WeevilEntity extends TamableAnimal implements GeoEntity, RangedAttackMob {
@@ -111,7 +112,9 @@ public class WeevilEntity extends TamableAnimal implements GeoEntity, RangedAtta
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 8.0).add(Attributes.MOVEMENT_SPEED, 0.2D);
+        return Animal.createAnimalAttributes()
+                .add(Attributes.MAX_HEALTH, 8.0)
+                .add(Attributes.MOVEMENT_SPEED, 0.2D);
     }
 
     @Override
@@ -124,14 +127,14 @@ public class WeevilEntity extends TamableAnimal implements GeoEntity, RangedAtta
     }
 
     @Override
-    public WeevilEntity getBreedOffspring(ServerLevel level, AgeableMob entity) {
-        var baby = CACEntities.WEEVIL.get().create(level);
+    public WeevilEntity getBreedOffspring(@NonNull ServerLevel level, @NonNull AgeableMob entity) {
+        var baby = CACEntities.WEEVIL.get().create(level, EntitySpawnReason.BREEDING);
         if (baby == null) {
             return null;
         }
 
         if (isTame()) {
-            baby.setOwnerUUID(getOwnerUUID());
+            baby.setOwnerReference(getOwnerReference());
             baby.setTame(true, true);
         }
 
@@ -140,14 +143,11 @@ public class WeevilEntity extends TamableAnimal implements GeoEntity, RangedAtta
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(
-                BugAnimations.createController(this)
-                        .triggerableAnim("throw", RawAnimation.begin().thenPlay("throw"))
-        );
+        controllers.add(BugAnimations.createController(this, 0.001, "throw"));
     }
 
     @Override
-    public AnimatableInstanceCache getAnimatableInstanceCache() {
+    public @NonNull AnimatableInstanceCache getAnimatableInstanceCache() {
         return cache;
     }
 
@@ -188,7 +188,7 @@ public class WeevilEntity extends TamableAnimal implements GeoEntity, RangedAtta
     }
 
     @Override
-    public boolean wantsToAttack(LivingEntity target, LivingEntity owner) {
+    public boolean wantsToAttack(@NonNull LivingEntity target, @NonNull LivingEntity owner) {
         if (target instanceof Creeper || target instanceof Ghast || target instanceof ArmorStand) {
             return false;
         }
@@ -199,5 +199,10 @@ public class WeevilEntity extends TamableAnimal implements GeoEntity, RangedAtta
     @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
         return !isTame() && !hasCustomName();
+    }
+
+    @Override
+    public float getAgeScale() {
+        return 1.0F;
     }
 }

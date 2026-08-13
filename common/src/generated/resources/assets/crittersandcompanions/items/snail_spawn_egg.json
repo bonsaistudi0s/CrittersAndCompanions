@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "crittersandcompanions:item/snail_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -8174540
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -1336484
+      }
+    ]
+  }
+}
