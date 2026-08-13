@@ -1,38 +1,61 @@
 {
   "schemaVersion": 1,
-  "id": "crittersandcompanions",
+  "id": "${mod_id}",
   "version": "${version}",
-  "name": "Critters and Companions",
-  "description": "This is an example description! Tell everyone what your mod is about!",
+  "name": "${mod_name}",
+  "description": "${description}",
   "authors": [
-    "Me!"
+    "Joosh",
+    "EterDelta"
   ],
   "contact": {
-    "homepage": "https://fabricmc.net/",
-    "sources": "https://github.com/FabricMC/fabric-example-mod"
+    "sources": "https://github.com/bonsaistudi0s/CrittersAndCompanions",
+    "issues": "https://github.com/bonsaistudi0s/CrittersAndCompanions/issues"
   },
-  "license": "CC0-1.0",
-  "icon": "assets/crittersandcompanions/icon.png",
+  "license": "ARR",
+  "icon": "logo.png",
   "environment": "*",
   "entrypoints": {
     "main": [
-      "io.github.bonsaistudi0s.crittersandcompanions.fabric.ExampleModFabric"
+      "io.github.bonsaistudi0s.crittersandcompanions.fabric.CrittersAndCompanionsFabric"
     ],
     "client": [
-      "io.github.bonsaistudi0s.crittersandcompanions.fabric.client.ExampleModFabricClient"
+      "io.github.bonsaistudi0s.crittersandcompanions.fabric.client.CrittersAndCompanionsFabricClient"
+    ],
+    "modmenu": [
+      "io.github.bonsaistudi0s.crittersandcompanions.fabric.client.compat.ModMenuCompat"
     ]
   },
   "mixins": [
-    "crittersandcompanions.mixins.json"
+    "${mod_id}.mixins.json"
   ],
+  "accessWidener": "${mod_id}.accesswidener",
   "depends": {
     "fabricloader": ">=0.19.3",
-    "minecraft": "~1.21.11",
+    "minecraft": "=${minecraft_version}",
     "java": ">=21",
-    "architectury": ">=19.0.1",
-    "fabric-api": "*"
+    "architectury": ">=${architectury_api_version}",
+    "fabric-api": "*",
+    "geckolib": ">=${geckolib_version}",
+    "yet_another_config_lib_v3": ">=${yacl_version}"
   },
   "suggests": {
-    "another-mod": "*"
+    "modmenu": "*",
+    "trinkets": "*"
+  },
+  "custom": {
+    "modmenu": {
+      "links": {
+        "modmenu.discord": "https://discord.gg/bonsai-studios-675743114173874176"
+      }
+    },
+    "mc-publish": {
+      "dependencies": [
+        "architectury#(ignore)",
+        "architectury-api@>=${architectury_api_version}(required)",
+        "yet_another_config_lib_v3#(ignore)",
+        "yacl@>=${yacl_version}(required)"
+      ]
+    }
   }
 }

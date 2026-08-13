@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "io.github.bonsaistudi0s.crittersandcompanions.fabric.common.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "client": [
+  ],
+  "mixins": [
+    "PistonStructureResolverMixin",
+    "PotionBrewingMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

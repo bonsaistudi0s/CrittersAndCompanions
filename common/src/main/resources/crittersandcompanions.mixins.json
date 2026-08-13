@@ -1,11 +1,36 @@
 {
   "required": true,
-  "package": "io.github.bonsaistudi0s.crittersandcompanions.mixin",
+  "package": "io.github.bonsaistudi0s.crittersandcompanions.common.mixin",
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "client": [
+    "ClientPacketListenerMixin",
+    "ItemPropertiesAccessor",
+    "LivingEntityRendererMixin",
+    "GeoEntityRendererMixin"
   ],
   "mixins": [
+    "AbstractIllagerMixin",
+    "ChestBlockMixin",
+    "DrownedMixin",
+    "EndermiteMixin",
+    "EntityAccessor",
+    "FrogMixin",
+    "LivingEntityMixin",
+    "MobMixin",
+    "NearestAttackableTargetGoalMixin",
+    "NeutralMobsMixin",
+    "PlayerMixin",
+    "SilverfishMixin",
+    "WallClimberNavigationAccessor",
+    "ZombieMixin",
+    "ZombifiedPiglinMixin",
+    "behaviour.AgeableMobMixin",
+    "behaviour.AnimalMixin",
+    "behaviour.BucketableMixin",
+    "behaviour.EntityMixin",
+    "behaviour.LivingEntityMixin",
+    "behaviour.MobMixin"
   ],
   "injectors": {
     "defaultRequire": 1
