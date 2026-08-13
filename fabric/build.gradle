@@ -24,6 +24,38 @@ configurations {
     }
 }
 
+repositories {
+    // Porting Lib
+    maven { url = "https://mvn.devos.one/snapshots/" }
+
+    // Trinkets Updated
+    maven {
+        name = "Nucleoid"
+        url = 'https://maven.nucleoid.xyz/releases'
+    }
+
+    // Required by Trinkets
+    maven {
+        url = uri("https://maven.ladysnake.org/releases")
+        content {
+            includeGroup("org.ladysnake.cardinal-components-api")
+        }
+    }
+
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+
+        filter {
+            includeGroup "maven.modrinth"
+        }
+    }
+}
+
 dependencies {
     modImplementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
 
@@ -33,21 +65,55 @@ dependencies {
     // Architectury API. This is optional, and you can comment it out if you don't need it.
     modImplementation "dev.architectury:architectury-fabric:$rootProject.architectury_api_version"
 
+    modImplementation "software.bernie.geckolib:geckolib-fabric-${minecraft_version}:${geckolib_version}"
+
+    modImplementation "dev.isxander:yet-another-config-lib:${yacl_version}-fabric"
+
+    modImplementation "maven.modrinth:modmenu:${modmenu_version}"
+
+    modRuntimeOnly "maven.modrinth:jade:${jade_version}+fabric"
+
+    modImplementation "maven.modrinth:trinkets-updated:${trinkets_updated_version}"
+    modImplementation "org.ladysnake.cardinal-components-api:cardinal-components-api:7.3.2"
+
     common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
     shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
 }
 
+loom {
+    accessWidenerPath = project(":common").loom.accessWidenerPath
+}
+
 processResources {
-    inputs.property 'version', project.version
+    def props = [
+            'mod_id'                   : rootProject.mod_id,
+            'mod_name'                 : rootProject.mod_name,
+            'version'                  : rootProject.version,
+            'description'              : rootProject.mod_description,
+            'minecraft_version'        : rootProject.minecraft_version,
+            'architectury_api_version' : rootProject.architectury_api_version,
+            'geckolib_version'         : rootProject.geckolib_version,
+            'yacl_version'             : rootProject.yacl_version_short,
+    ]
+
+    inputs.properties props
 
     filesMatching('fabric.mod.json') {
-        expand version: inputs.properties.version
+        expand props
+    }
+
+    from(project(":common").sourceSets.main.resources) {
+        include "resourcepacks/**"
+        include "${rootProject.mod_id}.accesswidener"
     }
 }
 
 shadowJar {
     configurations = [project.configurations.shadowBundle]
     archiveClassifier = 'dev-shadow'
+
+    exclude "architectury.common.json"
+    exclude "assets/$rootProject.mod_id/models/entity/**"
 }
 
 remapJar {

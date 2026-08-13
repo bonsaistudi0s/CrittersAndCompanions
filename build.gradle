@@ -20,7 +20,7 @@ subprojects {
 
     base {
         // Set up a suffixed format for the mod jar names, e.g. `example-fabric`.
-        archivesName = "$rootProject.archives_name-$project.name"
+        archivesName = "$rootProject.mod_id-$project.name-$project.minecraft_version"
     }
 
     repositories {
@@ -29,6 +29,31 @@ subprojects {
         // Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
         // See https://docs.gradle.org/current/userguide/declaring_repositories.html
         // for more information about repositories.
+
+        // Parchment Mappings
+        maven {
+            name = 'ParchmentMC'
+            url = 'https://maven.parchmentmc.org'
+        }
+
+        maven {
+            name = 'GeckoLib'
+            url 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+            content {
+                includeGroup("software.bernie.geckolib")
+            }
+        }
+
+        // YACL
+        repositories {
+            maven {
+                name 'Xander Maven'
+                url 'https://maven.isxander.dev/releases'
+            }
+        }
+
+        // Jade
+        maven { url = "https://api.modrinth.com/maven" }
     }
 
     loom {
@@ -37,7 +62,16 @@ subprojects {
 
     dependencies {
         minecraft "net.minecraft:minecraft:$rootProject.minecraft_version"
-        mappings loom.officialMojangMappings()
+        mappings loom.layered() {
+            officialMojangMappings()
+            parchment("org.parchmentmc.data:parchment-$rootProject.minecraft_version:$rootProject.parchment_version@zip")
+        }
+    }
+
+    sourceSets {
+        main {
+            resources.srcDir "src/generated/resources"
+        }
     }
 
     java {
