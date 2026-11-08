@@ -216,7 +216,7 @@ public class SnailEntity extends TamableAnimal implements GeoEntity {
         if (orderedToSit) {
             triggerAnim("controller", "hide");
         } else {
-            setWakingUpTicks(26);
+            setWakingUpTicks(isBaby() ? 5 : 26);
             triggerAnim("controller", "wake_up");
         }
 
@@ -412,8 +412,8 @@ public class SnailEntity extends TamableAnimal implements GeoEntity {
     private static class SnailAnimations extends BugAnimations<SnailEntity> {
 
         private static final RawAnimation SIT_ANIM = RawAnimation.begin().thenLoop("sit");
-        private static final RawAnimation HIDE_ANIM = RawAnimation.begin().thenPlay("hide");
-        private static final RawAnimation WAKE_UP_ANIM = RawAnimation.begin().thenPlay("wake_up");
+        private static final RawAnimation HIDE_ANIM = RawAnimation.begin().thenPlayAndHold("hide");
+        private static final RawAnimation WAKE_UP_ANIM = RawAnimation.begin().thenPlayAndHold("wake_up");
 
         public SnailAnimations(Behaviours behaviours) {
             super(behaviours);
@@ -432,10 +432,20 @@ public class SnailEntity extends TamableAnimal implements GeoEntity {
             }
 
             if (state.getAnimatable().isInSittingPose()) {
+                state.getController().transitionLength(0);
                 return SIT_ANIM;
             }
 
             return null;
+        }
+
+        @Override
+        protected int getTransitionTicks(AnimationState<SnailEntity> state, RawAnimation targetAnimation) {
+            if (state.isCurrentAnimation(WAKE_UP_ANIM)) {
+                return 0;
+            }
+
+            return super.getTransitionTicks(state, targetAnimation);
         }
     }
 }

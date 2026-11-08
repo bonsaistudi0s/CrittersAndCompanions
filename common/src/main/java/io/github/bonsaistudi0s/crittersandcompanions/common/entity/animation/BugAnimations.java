@@ -21,7 +21,7 @@ public class BugAnimations<T extends GeoAnimatable & BehaviourDriven> implements
     private static final RawAnimation FLY_ANIM = RawAnimation.begin().thenLoop("fly");
     private static final RawAnimation SIT_ANIM = RawAnimation.begin().thenLoop("sit");
 
-    private static final int TRANSITION_TICK_TIME = 4;
+    protected static final int TRANSITION_TICK_TIME = 4;
 
     @Nullable
     private final DancingBehaviour dancingBehaviour;
@@ -50,17 +50,26 @@ public class BugAnimations<T extends GeoAnimatable & BehaviourDriven> implements
         return null;
     }
 
-    private RawAnimation createAnimation(AnimationState<T> state) {
+    protected int getTransitionTicks(AnimationState<T> state, RawAnimation targetAnimation) {
+        if (state.isCurrentAnimation(SIT_ANIM)) {
+            return 0;
+        }
+
+        return TRANSITION_TICK_TIME;
+    }
+
+    protected RawAnimation createAnimation(AnimationState<T> state) {
         var controller = state.getController();
 
         if (state.getAnimatable() instanceof FlyingAnimal animal && animal.isFlying()) {
-            controller.transitionLength(TRANSITION_TICK_TIME);
+            controller.transitionLength(getTransitionTicks(state, FLY_ANIM));
             return FLY_ANIM;
         }
 
         if (dancingBehaviour != null && dancingBehaviour.isDancing()) {
-            controller.transitionLength(TRANSITION_TICK_TIME);
-            return RawAnimation.begin().thenLoop(dancingBehaviour.getDanceAnimationName());
+            var danceAnim = RawAnimation.begin().thenLoop(dancingBehaviour.getDanceAnimationName());
+            controller.transitionLength(getTransitionTicks(state, danceAnim));
+            return danceAnim;
         }
 
         if (state.getAnimatable() instanceof TamableAnimal animal && animal.isInSittingPose()) {
@@ -69,16 +78,11 @@ public class BugAnimations<T extends GeoAnimatable & BehaviourDriven> implements
         }
 
         if (state.isMoving()) {
-            controller.transitionLength(TRANSITION_TICK_TIME);
+            controller.transitionLength(getTransitionTicks(state, WALK_ANIM));
             return WALK_ANIM;
         }
 
-        if (state.isCurrentAnimation(SIT_ANIM)) {
-            controller.transitionLength(0);
-        } else {
-            controller.transitionLength(TRANSITION_TICK_TIME);
-        }
-
+        controller.transitionLength(getTransitionTicks(state, IDLE_ANIM));
         return IDLE_ANIM;
     }
 }
