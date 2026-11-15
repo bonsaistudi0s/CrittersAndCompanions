@@ -238,7 +238,7 @@ public class OtterEntity extends Animal implements GeoEntity {
         var sound = getMainHandItem().is(CACItems.CLAM.get()) && !breakingClamOnLand() ?
                 CACSounds.OTTER_CLAM_BREAK.get()
                 : CACSounds.OTTER_EAT.get();
-        playSound(sound, 1.2F, 1.0F);
+        playSound(sound, 0.4F, 1.0F);
         var result = eatOrOpen(level, held);
         setItemInHand(InteractionHand.MAIN_HAND, result);
         setEating(false);
@@ -253,7 +253,7 @@ public class OtterEntity extends Animal implements GeoEntity {
                 pearl.setDeltaMovement(this.getRandom().nextGaussian() * 0.05D, this.getRandom().nextGaussian() * 0.05D + 0.2D, this.getRandom().nextGaussian() * 0.05D);
                 level.addFreshEntity(pearl);
             }
-            level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.TURTLE_EGG_BREAK, SoundSource.NEUTRAL, 0.8F, 1.5F);
+            level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.TURTLE_EGG_BREAK, SoundSource.NEUTRAL, 0.4F, 1.5F);
             itemStack.shrink(1);
             return itemStack;
         } else {
@@ -491,7 +491,7 @@ public class OtterEntity extends Animal implements GeoEntity {
             this.eatDelay = this.getMainHandItem().is(CACItems.CLAM.get()) ? 45 : 12;
             this.setEating(true);
             if (breakingClamOnLand()) {
-                playSound(CACSounds.OTTER_CLAM_BREAK_LAND.get(), 1.2F, 1.0F);
+                playSound(CACSounds.OTTER_CLAM_BREAK_LAND.get(), 0.4F, 1.0F);
             }
         }
     }
