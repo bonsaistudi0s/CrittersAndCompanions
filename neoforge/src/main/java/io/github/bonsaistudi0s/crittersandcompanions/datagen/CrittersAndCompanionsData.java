@@ -30,6 +30,7 @@ public class CrittersAndCompanionsData {
         event.addProvider(new CACItemTags(output, lookup));
         
         event.addProvider(new CACWorldGenProvider(output, lookup));
+        event.addProvider(new CACDataMaps(output, lookup));
     }
 
 }

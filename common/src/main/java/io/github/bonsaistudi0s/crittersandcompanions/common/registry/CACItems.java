@@ -20,7 +20,6 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.equipment.ArmorMaterials;
 import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.item.equipment.Equippable;
-import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.material.Fluids;
 
 import java.util.function.Function;
@@ -269,9 +268,5 @@ public class CACItems {
 
     public static void init() {
         ITEMS.register();
-    }
-
-    public static void registerCompostables() {
-        ComposterBlock.add(0.3F, CACItems.ACORN.get());
     }
 }
