@@ -171,16 +171,18 @@ public class LeafInsectEntity extends Animal implements GeoEntity {
     @Override
     protected void pickUpItem(ItemEntity itemEntity) {
         var sourceStack = itemEntity.getItem();
-        var taken = sourceStack.split(1);
+        if (!this.getMainHandItem().isEmpty() || !this.canHoldItem(sourceStack)) {
+            return;
+        }
 
-        var equippedWithStack = this.equipItemIfPossible(taken);
-        if (!equippedWithStack.isEmpty()) {
-            this.onItemPickup(itemEntity);
-            this.take(itemEntity, equippedWithStack.getCount());
-            this.barterTime = 10;
-            if (!level().isClientSide) {
-                this.triggerAnim("eat_controller", "eat");
-            }
+        var taken = sourceStack.split(1);
+        this.setItemSlot(EquipmentSlot.MAINHAND, taken);
+        this.setGuaranteedDrop(EquipmentSlot.MAINHAND);
+        this.onItemPickup(itemEntity);
+        this.take(itemEntity, taken.getCount());
+        this.barterTime = 10;
+        if (!level().isClientSide) {
+            this.triggerAnim("eat_controller", "eat");
         }
 
         if (sourceStack.isEmpty()) {
