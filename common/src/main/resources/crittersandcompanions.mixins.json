@@ -29,6 +29,8 @@
     "LeashableMixin",
     "LivingEntityMixin",
     "MobMixin",
+    "NaturalSpawnerAccessor",
+    "NaturalSpawnerMixin",
     "NearestAttackableTargetGoalMixin",
     "NeutralMobsMixin",
     "PathfinderMobMixin",
