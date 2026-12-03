@@ -259,7 +259,7 @@ public class CACEntities {
                 CACEntities.JUMPING_SPIDER,
                 SpawnPlacementTypes.ON_GROUND,
                 Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                (e, l, s, p, r) -> true
+                CACEntities::checkBugSpawnRules
         );
         SpawnPlacementsRegistry.register(
                 CACEntities.LADYBUG,
