@@ -173,11 +173,7 @@ public class LushCaveSpawnHandler {
             candidate = candidate.below();
         }
 
-        if (level.getFluidState(candidate).isEmpty()) {
-            candidate = candidate.above();
-        }
-
-        return candidate;
+        return candidate.above();
     }
 
     // mirrors isRightDistanceToPlayerAndSpawnPoint and isValidSpawnPostitionForType from NaturalSpawner
