@@ -27,6 +27,7 @@ public final class CACEntityTags extends EntityTypeTagsProvider {
         };
 
         tag(EntityTypeTags.AQUATIC).add(underWater);
+        tag(EntityTypeTags.NOT_SCARY_FOR_PUFFERFISH).add(underWater);
         tag(EntityTypeTags.AXOLOTL_HUNT_TARGETS).add(underWater);
 
         tag(EntityTypeTags.CAN_BREATHE_UNDER_WATER)
