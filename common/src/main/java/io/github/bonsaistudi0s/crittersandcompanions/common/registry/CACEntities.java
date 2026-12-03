@@ -122,7 +122,7 @@ public class CACEntities {
         SpawnPlacementsRegistry.register(CACEntities.LEAF_INSECT, SpawnPlacementTypes.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING, LeafInsectEntity::checkLeafInsectSpawnRules);
         SpawnPlacementsRegistry.register(CACEntities.RED_PANDA, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Animal::checkAnimalSpawnRules);
         SpawnPlacementsRegistry.register(CACEntities.SHIMA_ENAGA, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING, Animal::checkAnimalSpawnRules);
-        SpawnPlacementsRegistry.register(CACEntities.JUMPING_SPIDER, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (e, l, s, p, r) -> true);
+        SpawnPlacementsRegistry.register(CACEntities.JUMPING_SPIDER, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, CACEntities::checkBugSpawnRules);
         SpawnPlacementsRegistry.register(CACEntities.LADYBUG, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, CACEntities::checkBugSpawnRules);
         SpawnPlacementsRegistry.register(CACEntities.STAG_BEETLE, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, CACEntities::checkBugSpawnRules);
         SpawnPlacementsRegistry.register(CACEntities.ROLY_POLY, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, CACEntities::checkBugSpawnRules);
