@@ -249,13 +249,20 @@ public class OtterEntity extends Animal implements GeoEntity {
         return !floating && getMainHandItem().is(CACItems.CLAM.get());
     }
 
+    private boolean eatingFoodOnLand() {
+        var floating = isInWater() || isFloating();
+        return !floating && !getMainHandItem().is(CACItems.CLAM.get());
+    }
+
     private void breakAndEat(ServerLevel level, ItemStack held) {
         Vec3 mouthPos = calculateMouthPos();
         level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, held.copy()), mouthPos.x(), mouthPos.y(), mouthPos.z(), 2, 0.0D, 0.1D, 0.0D, 0.05D);
-        var sound = getMainHandItem().is(CACItems.CLAM.get()) && !breakingClamOnLand() ?
-                CACSounds.OTTER_CLAM_BREAK.get()
-                : CACSounds.OTTER_EAT.get();
-        playSound(sound, 0.4F, 1.0F);
+        if (!eatingFoodOnLand()) {
+            var sound = getMainHandItem().is(CACItems.CLAM.get()) && !breakingClamOnLand() ?
+                    CACSounds.OTTER_CLAM_BREAK.get()
+                    : CACSounds.OTTER_EAT.get();
+            playSound(sound, 1.2F, 1.0F);
+        }
         var result = eatOrOpen(level, held);
         setItemInHand(InteractionHand.MAIN_HAND, result);
         setEating(false);
@@ -499,10 +506,16 @@ public class OtterEntity extends Animal implements GeoEntity {
 
     private void startEating() {
         if (this.isFood(this.getMainHandItem())) {
-            this.eatDelay = this.getMainHandItem().is(CACItems.CLAM.get()) || this.isFloating() ? 45 : 12;
+            if (this.getMainHandItem().is(CACItems.CLAM.get()) || this.isFloating()) {
+                this.eatDelay = 45;
+            } else {
+                this.eatDelay = eatingFoodOnLand() ? 21 : 12;
+            }
             this.setEating(true);
             if (breakingClamOnLand()) {
-                playSound(CACSounds.OTTER_CLAM_BREAK_LAND.get(), 0.4F, 1.0F);
+                playSound(CACSounds.OTTER_CLAM_BREAK_LAND.get(), 1.2F, 1.0F);
+            } else if (eatingFoodOnLand()) {
+                playSound(CACSounds.OTTER_EAT.get(), 1.2F, 1.0F);
             }
         }
     }
