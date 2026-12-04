@@ -277,7 +277,7 @@ public class OtterEntity extends Animal implements GeoEntity {
                 pearl.setDeltaMovement(this.getRandom().nextGaussian() * 0.05D, this.getRandom().nextGaussian() * 0.05D + 0.2D, this.getRandom().nextGaussian() * 0.05D);
                 level.addFreshEntity(pearl);
             }
-            level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.TURTLE_EGG_BREAK, SoundSource.NEUTRAL, 0.4F, 1.5F);
+            level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.TURTLE_EGG_BREAK, SoundSource.NEUTRAL, 0.8F, 1.5F);
             itemStack.shrink(1);
             return itemStack;
         } else {
