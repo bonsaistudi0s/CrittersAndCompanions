@@ -118,6 +118,13 @@ public class CACEntities {
                     0.25F
             ).clientTrackingRange(4).updateInterval(10)
     );
+    public static final RegistrySupplier<EntityType<SilkLassoEntity>> SILK_LASSO = register(
+            "silk_lasso",
+            () -> EntityType.Builder.<SilkLassoEntity>of(SilkLassoEntity::new, MobCategory.MISC).sized(
+                    0.8F,
+                    0.4F
+            ).clientTrackingRange(4).updateInterval(10).noSave()
+    );
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CACEntities.class);
 

@@ -1,9 +1,5 @@
 package io.github.bonsaistudi0s.crittersandcompanions.datagen.provider;
 
-import dev.architectury.registry.registries.RegistrySupplier;
-import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACBlocks;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACItems;
 import net.minecraft.client.color.item.Constant;
 import net.minecraft.client.data.models.BlockModelGenerators;
 import net.minecraft.client.data.models.ItemModelGenerators;
@@ -25,6 +21,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
+
+import dev.architectury.registry.registries.RegistrySupplier;
+import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACBlocks;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACItems;
 
 public final class CACModels extends ModelProvider {
 
@@ -70,7 +71,7 @@ public final class CACModels extends ModelProvider {
         generateGenericSpawnEgg(itemModels, CACItems.WEEVIL_SPAWN_EGG.get(), 0xb06b3a, 0x975632);
 
         itemModels.generateFlatItem(CACItems.SILK.get(), ModelTemplates.FLAT_ITEM);
-        itemModels.generateFlatItem(CACItems.SILK_LEAD.get(), ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(CACItems.SILK_LASSO.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(CACItems.KOI_FISH.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(CACItems.KOI_FISH_BUCKET.get(), ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(CACItems.PEARL.get(), ModelTemplates.FLAT_ITEM);
@@ -107,7 +108,7 @@ public final class CACModels extends ModelProvider {
     private void generateBucketVariants(ItemModelGenerators itemModels, Item item, int variants) {
         ModelTemplates.FLAT_ITEM.create(item, TextureMapping.layer0(item), itemModels.modelOutput);
         List<RangeSelectItemModel.Entry> entries = new ArrayList<>();
-        for (int i = 1; i <= variants - 1; i++) {
+        for (var i = 1; i <= variants - 1; i++) {
             ModelTemplates.FLAT_ITEM.create(ModelLocationUtils.getModelLocation(item, "_" + i), TextureMapping.layer0(TextureMapping.getItemTexture(item, "_" + i)), itemModels.modelOutput);
             entries.add(new RangeSelectItemModel.Entry((float) i, ItemModelUtils.plainModel(ModelLocationUtils.getModelLocation(item, "_" + i))));
         }

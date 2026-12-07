@@ -1,8 +1,5 @@
 package io.github.bonsaistudi0s.crittersandcompanions.datagen.provider;
 
-import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACBlocks;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
@@ -14,9 +11,14 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.common.Tags;
+
 import org.jspecify.annotations.NonNull;
 
 import java.util.concurrent.CompletableFuture;
+
+import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACBlocks;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACItems;
 
 public final class CACRecipes extends RecipeProvider.Runner {
 
@@ -130,7 +132,7 @@ public final class CACRecipes extends RecipeProvider.Runner {
                         .unlockedBy("has_diamond", has(Tags.Items.GEMS_DIAMOND))
                         .save(this.output);
 
-                this.shaped(RecipeCategory.TOOLS, CACItems.SILK_LEAD.get())
+                this.shaped(RecipeCategory.TOOLS, CACItems.SILK_LASSO.get())
                         .pattern("SS ")
                         .pattern("SB ")
                         .pattern("  S")

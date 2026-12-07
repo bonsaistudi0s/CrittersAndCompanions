@@ -1,11 +1,5 @@
 package io.github.bonsaistudi0s.crittersandcompanions.datagen.provider;
 
-import dev.architectury.registry.registries.RegistrySupplier;
-import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACBlocks;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACEntities;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACItems;
-import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACSounds;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
@@ -16,6 +10,13 @@ import net.neoforged.neoforge.common.data.LanguageProvider;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.stream.Collectors;
+
+import dev.architectury.registry.registries.RegistrySupplier;
+import io.github.bonsaistudi0s.crittersandcompanions.CrittersAndCompanions;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACBlocks;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACEntities;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACItems;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACSounds;
 
 public final class CACLang extends LanguageProvider {
 
@@ -44,6 +45,7 @@ public final class CACLang extends LanguageProvider {
         withSpawnEgg(CACEntities.STICK_BUG);
         withSpawnEggAndCustomTranslation(CACEntities.WEEVIL, "Acorn Weevil");
         add(CACEntities.GRAPPLING_HOOK.get(), "Grappling Hook");
+        add(CACEntities.SILK_LASSO.get(), "Silk Lasso");
 
         translateBlock(CACBlocks.SILK_COCOON);
         translateBlock(CACBlocks.SEA_BUNNY_SLIME_BLOCK);
@@ -63,7 +65,7 @@ public final class CACLang extends LanguageProvider {
         translate(CACItems.PEARL.getKey());
         translate(CACItems.SILK.getKey());
         translate(CACItems.SEA_BUNNY_SLIME_BOTTLE.getKey());
-        translate(CACItems.SILK_LEAD.getKey());
+        add(CACItems.SILK_LASSO.get(), "Silk Lasso");
         translate(CACItems.GRAPPLING_HOOK.getKey());
         translate(CACItems.PEARL_NECKLACE_1.getKey());
         translate(CACItems.PEARL_NECKLACE_2.getKey());

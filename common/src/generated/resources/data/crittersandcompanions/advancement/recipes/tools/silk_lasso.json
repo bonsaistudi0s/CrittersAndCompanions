@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "crittersandcompanions:silk_lead"
+        "recipe": "crittersandcompanions:silk_lasso"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -26,7 +26,7 @@
   ],
   "rewards": {
     "recipes": [
-      "crittersandcompanions:silk_lead"
+      "crittersandcompanions:silk_lasso"
     ]
   }
 }

@@ -20,11 +20,11 @@ public class CACPacketHandler {
         if (Platform.getEnv() == EnvType.CLIENT) {
             NetworkManager.registerReceiver(NetworkManager.Side.S2C, ClientboundBubbleStatePacket.TYPE.type(), ClientboundBubbleStatePacket.TYPE.codec(), ClientboundBubbleStatePacket::handle);
             NetworkManager.registerReceiver(NetworkManager.Side.S2C, ClientboundGrapplingStatePacket.TYPE.type(), ClientboundGrapplingStatePacket.TYPE.codec(), ClientboundGrapplingStatePacket::handle);
-            NetworkManager.registerReceiver(NetworkManager.Side.S2C, ClientboundSilkLeashStatePacket.TYPE.type(), ClientboundSilkLeashStatePacket.TYPE.codec(), ClientboundSilkLeashStatePacket::handle);
+            NetworkManager.registerReceiver(NetworkManager.Side.S2C, ClientboundSilkLeashedPacket.TYPE.type(), ClientboundSilkLeashedPacket.TYPE.codec(), ClientboundSilkLeashedPacket::handle);
         } else {
             NetworkManager.registerS2CPayloadType(ClientboundBubbleStatePacket.TYPE.type(), ClientboundBubbleStatePacket.TYPE.codec());
             NetworkManager.registerS2CPayloadType(ClientboundGrapplingStatePacket.TYPE.type(), ClientboundGrapplingStatePacket.TYPE.codec());
-            NetworkManager.registerS2CPayloadType(ClientboundSilkLeashStatePacket.TYPE.type(), ClientboundSilkLeashStatePacket.TYPE.codec());
+            NetworkManager.registerS2CPayloadType(ClientboundSilkLeashedPacket.TYPE.type(), ClientboundSilkLeashedPacket.TYPE.codec());
         }
 
         // C2S would go here (if the issue is not resolved yet)

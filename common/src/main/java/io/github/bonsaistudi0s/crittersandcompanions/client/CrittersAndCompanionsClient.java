@@ -8,6 +8,7 @@ import io.github.bonsaistudi0s.crittersandcompanions.client.model.BubbleModel;
 import io.github.bonsaistudi0s.crittersandcompanions.client.model.GrapplingHookModel;
 import io.github.bonsaistudi0s.crittersandcompanions.client.renderer.BubbleLayer;
 import io.github.bonsaistudi0s.crittersandcompanions.client.renderer.GrapplingHookRenderer;
+import io.github.bonsaistudi0s.crittersandcompanions.client.renderer.SilkLassoRenderer;
 import io.github.bonsaistudi0s.crittersandcompanions.client.renderer.geo.entity.*;
 import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACEntities;
 import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACMenuTypes;
@@ -46,6 +47,7 @@ public class CrittersAndCompanionsClient {
         EntityRendererRegistry.register(CACEntities.WEEVIL, WeevilRenderer::new);
 
         EntityRendererRegistry.register(CACEntities.GRAPPLING_HOOK, GrapplingHookRenderer::new);
+        EntityRendererRegistry.register(CACEntities.SILK_LASSO, SilkLassoRenderer::new);
         EntityRendererRegistry.register(CACEntities.MUD_BALL, context -> new GeoEntityRenderer<>(context, new DefaultedEntityGeoModel<>(BuiltInRegistries.ENTITY_TYPE.getKey(CACEntities.MUD_BALL.get()))));
     }
 

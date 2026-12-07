@@ -68,7 +68,7 @@ public class CACItems {
             properties -> new BlockItem(CACBlocks.SEA_BUNNY_SLIME_BLOCK.get(), properties)
     );
 
-    public static final RegistrySupplier<Item> SILK_LEAD = register("silk_lead", SilkLeashItem::new);
+    public static final RegistrySupplier<Item> SILK_LASSO = register("silk_lasso", SilkLassoItem::new);
     public static final RegistrySupplier<Item> GRAPPLING_HOOK = register(
             "grappling_hook", (properties) -> {
                 properties = properties

@@ -4,11 +4,18 @@
   "compatibilityLevel": "JAVA_21",
   "minVersion": "0.8",
   "client": [
+    "AbstractClientPlayerMixin",
     "AvatarRendererMixin",
     "AvatarRenderStateMixin",
     "ClientPacketListenerMixin",
-    "GeoEntityRendererMixin",
-    "LivingEntityRendererMixin"
+    "EntityRendererMixin",
+    "EntityRenderStateMixin",
+    "ItemInHandRendererMixin",
+    "LeashFeatureRendererMixin",
+    "LeashKnotRendererMixin",
+    "LeashStateMixin",
+    "PlayerItemInHandLayerMixin",
+    "PlayerModelMixin"
   ],
   "mixins": [
     "AbstractIllagerMixin",
@@ -17,10 +24,14 @@
     "EndermiteMixin",
 
     "FrogMixin",
+    "LeadItemMixin",
+    "LeashFenceKnotEntityMixin",
+    "LeashableMixin",
     "LivingEntityMixin",
     "MobMixin",
     "NearestAttackableTargetGoalMixin",
     "NeutralMobsMixin",
+    "PathfinderMobMixin",
     "PlayerMixin",
     "SilverfishMixin",
     "WallClimberNavigationAccessor",

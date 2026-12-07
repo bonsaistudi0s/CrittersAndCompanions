@@ -101,18 +101,5 @@ public class CrittersAndCompanions {
 
             return EventResult.pass();
         });
-
-        InteractionEvent.INTERACT_ENTITY.register((player, entity, hand) -> {
-            if (player.level().isClientSide()) {
-                return EventResult.pass();
-            }
-
-            var result = PlayerHandler.onPlayerEntityInteract(entity, new UseOnContext(player, hand, null));
-            if (result != null) {
-                return EventResult.interruptFalse();
-            }
-
-            return EventResult.pass();
-        });
     }
 }
