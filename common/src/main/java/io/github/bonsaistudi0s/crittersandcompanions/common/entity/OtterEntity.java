@@ -26,6 +26,7 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -42,6 +43,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.Vec3;
@@ -235,16 +237,45 @@ public class OtterEntity extends Animal implements GeoEntity {
         return !floating && getMainHandItem().is(CACItems.CLAM.get());
     }
 
+    private boolean eatingFoodOnLand() {
+        var floating = isInWater() || isFloating();
+        return !floating && !getMainHandItem().is(CACItems.CLAM.get());
+    }
+
     private void breakAndEat(ServerLevel level, ItemStack held) {
         Vec3 mouthPos = calculateMouthPos();
         level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, held.copy()), mouthPos.x(), mouthPos.y(), mouthPos.z(), 2, 0.0D, 0.1D, 0.0D, 0.05D);
-        var sound = getMainHandItem().is(CACItems.CLAM.get()) && !breakingClamOnLand() ?
-                CACSounds.OTTER_CLAM_BREAK.get()
-                : CACSounds.OTTER_EAT.get();
-        playSound(sound, 0.4F, 1.0F);
+        if (!eatingFoodOnLand()) {
+            var sound = getMainHandItem().is(CACItems.CLAM.get()) && !breakingClamOnLand() ?
+                    CACSounds.OTTER_CLAM_BREAK.get()
+                    : CACSounds.OTTER_EAT.get();
+            playSound(sound, 1.2F, 1.0F);
+        }
         var result = eatOrOpen(level, held);
         setItemInHand(InteractionHand.MAIN_HAND, result);
         setEating(false);
+    }
+
+    @Override
+    public SoundEvent getEatingSound(ItemStack stack) {
+        return CACSounds.OTTER_EAT.get();
+    }
+
+    @Override
+    public ItemStack eat(Level level, ItemStack food) {
+        if (food.isEdible()) {
+            var foodProperties = food.getItem().getFoodProperties();
+            if (!level.isClientSide() && foodProperties != null) {
+                for (var pair : foodProperties.getEffects()) {
+                    if (pair.getFirst() != null && level.random.nextFloat() < pair.getSecond()) {
+                        this.addEffect(new MobEffectInstance(pair.getFirst()));
+                    }
+                }
+            }
+            food.shrink(1);
+            this.gameEvent(GameEvent.EAT);
+        }
+        return food;
     }
 
     public ItemStack eatOrOpen(Level level, ItemStack itemStack) {
@@ -496,10 +527,16 @@ public class OtterEntity extends Animal implements GeoEntity {
 
     private void startEating() {
         if (this.isFood(this.getMainHandItem())) {
-            this.eatDelay = this.getMainHandItem().is(CACItems.CLAM.get()) ? 45 : 12;
+            if (this.getMainHandItem().is(CACItems.CLAM.get())) {
+                this.eatDelay = 45;
+            } else {
+                this.eatDelay = eatingFoodOnLand() ? 21 : 12;
+            }
             this.setEating(true);
             if (breakingClamOnLand()) {
-                playSound(CACSounds.OTTER_CLAM_BREAK_LAND.get(), 0.4F, 1.0F);
+                playSound(CACSounds.OTTER_CLAM_BREAK_LAND.get(), 1.2F, 1.0F);
+            } else if (eatingFoodOnLand()) {
+                playSound(CACSounds.OTTER_EAT.get(), 1.2F, 1.0F);
             }
         }
     }
