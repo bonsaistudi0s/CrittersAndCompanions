@@ -19,6 +19,8 @@
     "FrogMixin",
     "LivingEntityMixin",
     "MobMixin",
+    "NaturalSpawnerAccessor",
+    "NaturalSpawnerMixin",
     "NearestAttackableTargetGoalMixin",
     "NeutralMobsMixin",
     "OcelotMixin",

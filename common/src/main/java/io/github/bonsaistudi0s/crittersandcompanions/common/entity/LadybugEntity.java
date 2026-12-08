@@ -126,7 +126,7 @@ public class LadybugEntity extends TamableAnimal implements GeoEntity, FlyingAni
             return -10.0F;
         }
 
-        return super.getWalkTargetValue(pos, level);
+        return EntityUtils.getBugWalkTargetValue(pos, level);
     }
 
     @Override
@@ -160,6 +160,11 @@ public class LadybugEntity extends TamableAnimal implements GeoEntity, FlyingAni
     @Override
     protected @Nullable SoundEvent getHurtSound(@NotNull DamageSource damageSource) {
         return CACSounds.BUGS_HURT.get();
+    }
+
+    @Override
+    public boolean requiresCustomPersistence() {
+        return super.requiresCustomPersistence() || this.isTame();
     }
 
     @Override
