@@ -289,17 +289,15 @@ public class OtterEntity extends Animal implements GeoEntity {
 
     @Override
     protected void pickUpItem(ItemEntity itemEntity) {
-        if (this.rejectedItem(itemEntity)) {
+        if (this.rejectedItem(itemEntity) || !this.getMainHandItem().isEmpty() || !this.canHoldItem(itemEntity.getItem())) {
             return;
         }
 
         var taken = removeOneItemFromItemEntity(itemEntity);
-
-        var equippedWithStack = this.equipItemIfPossible(taken);
-        if (!equippedWithStack.isEmpty()) {
-            this.onItemPickup(itemEntity);
-            this.take(itemEntity, equippedWithStack.getCount());
-        }
+        this.onItemPickup(itemEntity);
+        this.setItemSlot(EquipmentSlot.MAINHAND, taken);
+        this.setGuaranteedDrop(EquipmentSlot.MAINHAND);
+        this.take(itemEntity, taken.getCount());
     }
 
     @Override
@@ -561,4 +559,8 @@ public class OtterEntity extends Animal implements GeoEntity {
         return false;
     }
 
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return !this.hasCustomName();
+    }
 }
