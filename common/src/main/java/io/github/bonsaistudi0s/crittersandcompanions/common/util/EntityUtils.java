@@ -1,6 +1,9 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.util;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACTags;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
 
 public abstract class EntityUtils {
@@ -11,5 +14,10 @@ public abstract class EntityUtils {
         entity.setPathfindingMalus(BlockPathTypes.DAMAGE_FIRE, -1.0F);
         entity.setPathfindingMalus(BlockPathTypes.DAMAGE_CAUTIOUS, 16.0F);
         entity.setPathfindingMalus(BlockPathTypes.DANGER_POWDER_SNOW, 8.0F);
+    }
+
+    // returns a non-negative value so PathfinderMob#checkSpawnRules passes regardless of light level
+    public static float getBugWalkTargetValue(BlockPos pos, LevelReader level) {
+        return level.getBlockState(pos.below()).is(CACTags.BUG_SPAWN_GROUND) ? 10.0F : 0.0F;
     }
 }

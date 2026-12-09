@@ -61,6 +61,7 @@ public class CrittersAndCompanions {
             CACEntities.setup();
             CACWorldGen.register();
             CACItems.registerCompostables();
+            CACPotions.registerBrewingRecipes();
         });
 
         CACCommonConfig.loadAndMigrate();
@@ -113,11 +114,6 @@ public class CrittersAndCompanions {
             }
 
             return EventResult.pass();
-        });
-
-        LifecycleEvent.SETUP.register(() -> {
-            CACPotions.initializeMixes();
-            CACPotions.registerBrewingRecipes(CACPotions.BREWING_MIXES);
         });
     }
 }

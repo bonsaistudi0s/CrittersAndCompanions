@@ -177,16 +177,18 @@ public class LeafInsectEntity extends Animal implements GeoEntity {
     @Override
     protected void pickUpItem(ItemEntity itemEntity) {
         var sourceStack = itemEntity.getItem();
-        var taken = sourceStack.split(1);
+        if (!this.getMainHandItem().isEmpty() || !this.canHoldItem(sourceStack)) {
+            return;
+        }
 
-        var equippedWithStack = this.equipItemIfPossible(taken);
-        if (!equippedWithStack.isEmpty()) {
-            this.onItemPickup(itemEntity);
-            this.take(itemEntity, equippedWithStack.getCount());
-            this.barterTime = 10;
-            if (!level().isClientSide) {
-                this.triggerAnim("eat_controller", "eat");
-            }
+        var taken = sourceStack.split(1);
+        this.setItemSlot(EquipmentSlot.MAINHAND, taken);
+        this.setGuaranteedDrop(EquipmentSlot.MAINHAND);
+        this.onItemPickup(itemEntity);
+        this.take(itemEntity, taken.getCount());
+        this.barterTime = 10;
+        if (!level().isClientSide) {
+            this.triggerAnim("eat_controller", "eat");
         }
 
         if (sourceStack.isEmpty()) {
@@ -211,7 +213,7 @@ public class LeafInsectEntity extends Animal implements GeoEntity {
                 var handStack = this.getMainHandItem();
 
                 if (this.barterTime % 3 == 0 && !handStack.isEmpty()) {
-                    this.playSound(CACSounds.OTTER_EAT.get(), 0.5F + 0.5F * (float)this.random.nextInt(2), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+                    this.playSound(CACSounds.LEAF_INSECT_EAT.get(), 0.5F + 0.5F * (float)this.random.nextInt(2), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
                     if (this.level() instanceof ServerLevel serverLevel && handStack.getItem() instanceof BlockItem blockItem) {
                         var mouthPos = new Vec3(this.getX(), this.getY() + this.getEyeHeight(), this.getZ()).add(this.getViewVector(1.0F).scale(0.2));
                         serverLevel.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, blockItem.getBlock().defaultBlockState()), mouthPos.x, mouthPos.y, mouthPos.z, 3, 0.05D, 0.05D, 0.05D, 0.05D);

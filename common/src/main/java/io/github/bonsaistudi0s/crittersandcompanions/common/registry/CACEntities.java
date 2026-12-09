@@ -112,7 +112,7 @@ public class CACEntities {
         SpawnPlacementsRegistry.register(CACEntities.LEAF_INSECT, SpawnPlacements.Type.NO_RESTRICTIONS, Heightmap.Types.MOTION_BLOCKING, LeafInsectEntity::checkLeafInsectSpawnRules);
         SpawnPlacementsRegistry.register(CACEntities.RED_PANDA, SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Animal::checkAnimalSpawnRules);
         SpawnPlacementsRegistry.register(CACEntities.SHIMA_ENAGA, SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING, Animal::checkAnimalSpawnRules);
-        SpawnPlacementsRegistry.register(CACEntities.JUMPING_SPIDER, SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (e, l, s, p, r) -> true);
+        SpawnPlacementsRegistry.register(CACEntities.JUMPING_SPIDER, SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, CACEntities::checkBugSpawnRules);
         SpawnPlacementsRegistry.register(CACEntities.LADYBUG, SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, CACEntities::checkBugSpawnRules);
         SpawnPlacementsRegistry.register(CACEntities.STAG_BEETLE, SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, CACEntities::checkBugSpawnRules);
         SpawnPlacementsRegistry.register(CACEntities.ROLY_POLY, SpawnPlacements.Type.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, CACEntities::checkBugSpawnRules);
@@ -124,17 +124,17 @@ public class CACEntities {
     private static boolean checkBugSpawnRules(EntityType<? extends Animal> animal, LevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
         var belowState = level.getBlockState(pos.below());
         var isValidFloor = belowState.is(CACTags.BUG_SPAWN_GROUND);
+        var ignoreLight = spawnType == MobSpawnType.SPAWNER;
 
-        var isLushCave = level.getBiome(pos).is(Biomes.LUSH_CAVES);
-        if (isLushCave) {
-            if (level.getBrightness(LightLayer.BLOCK, pos) == 0) {
-                return false;
-            }
-
-            return isValidFloor || belowState.is(BlockTags.BASE_STONE_OVERWORLD);
+        if (level.getBiome(pos).is(Biomes.LUSH_CAVES)) {
+            var hasLight = ignoreLight
+                    || (level.getBrightness(LightLayer.SKY, pos) == 0
+                            ? level.getBrightness(LightLayer.BLOCK, pos) > 0
+                            : level.getRawBrightness(pos, 0) >= 5);
+            return hasLight && (isValidFloor || belowState.is(BlockTags.BASE_STONE_OVERWORLD));
         }
 
-        return isValidFloor && level.getRawBrightness(pos, 0) >= 5;
+        return isValidFloor && (ignoreLight || level.getRawBrightness(pos, 0) >= 5);
     }
 
     private static void registerAttributes() {

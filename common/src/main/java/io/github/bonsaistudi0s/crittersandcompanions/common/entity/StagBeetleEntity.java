@@ -30,6 +30,7 @@ import net.minecraft.world.entity.monster.Ghast;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -159,6 +160,16 @@ public class StagBeetleEntity extends TamableAnimal implements GeoEntity {
     public double getMeleeAttackRangeSqr(LivingEntity entity) {
         var extraRange = 1.0D;
         return super.getMeleeAttackRangeSqr(entity) + (this.getBbWidth() * 4.0F) + extraRange;
+    }
+
+    @Override
+    public float getWalkTargetValue(@NotNull BlockPos pos, @NotNull LevelReader level) {
+        return EntityUtils.getBugWalkTargetValue(pos, level);
+    }
+
+    @Override
+    public boolean requiresCustomPersistence() {
+        return super.requiresCustomPersistence() || this.isTame();
     }
 
     @Override
