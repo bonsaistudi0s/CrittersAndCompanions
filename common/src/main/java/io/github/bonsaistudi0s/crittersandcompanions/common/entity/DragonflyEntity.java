@@ -4,6 +4,8 @@ import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.Fl
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -23,10 +25,15 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
+
+import org.jetbrains.annotations.NotNull;
 
 import java.util.EnumSet;
 
@@ -38,6 +45,7 @@ import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.Fl
 import io.github.bonsaistudi0s.crittersandcompanions.common.item.DragonflyArmorItem;
 import io.github.bonsaistudi0s.crittersandcompanions.common.registry.AnimalTags;
 import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACEntities;
+import io.github.bonsaistudi0s.crittersandcompanions.common.registry.CACTags;
 import io.github.bonsaistudi0s.crittersandcompanions.common.util.EntityUtils;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -70,8 +78,44 @@ public class DragonflyEntity extends TamableAnimal implements GeoEntity {
     }
 
     public static boolean checkDragonflySpawnRules(EntityType<DragonflyEntity> entityType, LevelAccessor levelAccessor, MobSpawnType spawnType, BlockPos blockPos, RandomSource random) {
-        int seaLevel = levelAccessor.getSeaLevel();
-        return blockPos.getY() > seaLevel - 10 && blockPos.getY() <= seaLevel + 16 && levelAccessor.getBlockState(blockPos).isAir() && levelAccessor.getRawBrightness(blockPos, 0) > 8;
+        if (!levelAccessor.getBlockState(blockPos).isAir()) {
+            return false;
+        }
+
+        var ignoreLight = MobSpawnType.ignoresLightRequirements(spawnType);
+        var isLushCave = levelAccessor.getBiome(blockPos).is(CACTags.IS_LUSH);
+
+        if (!isLushCave) {
+            var seaLevel = levelAccessor.getSeaLevel();
+            if (blockPos.getY() <= seaLevel - 10 || blockPos.getY() > seaLevel + 16 || !levelAccessor.canSeeSky(blockPos)) {
+                return false;
+            }
+            if (!ignoreLight && levelAccessor.getRawBrightness(blockPos, 0) <= 8) {
+                return false;
+            }
+        }
+
+        var minY = Math.max(levelAccessor.getMinBuildHeight(), blockPos.getY() - 20);
+        var cursor = blockPos.mutable().move(0, -1, 0);
+        while (cursor.getY() > minY && levelAccessor.getBlockState(cursor).isAir()) {
+            cursor.move(0, -1, 0);
+        }
+
+        if (levelAccessor.getBlockState(cursor).is(Blocks.LILY_PAD) && cursor.getY() > levelAccessor.getMinBuildHeight()) {
+            cursor.move(0, -1, 0);
+        }
+
+        var isWater = levelAccessor.getFluidState(cursor).is(FluidTags.WATER);
+        if (!isLushCave) {
+            return isWater;
+        }
+
+        var hasLight = ignoreLight
+                || (levelAccessor.getBrightness(LightLayer.SKY, blockPos) == 0
+                        ? levelAccessor.getBrightness(LightLayer.BLOCK, blockPos) > 0
+                        : levelAccessor.getRawBrightness(blockPos, 0) >= 5);
+        var belowState = levelAccessor.getBlockState(cursor);
+        return hasLight && (isWater || belowState.is(CACTags.BUG_SPAWN_GROUND) || belowState.is(BlockTags.BASE_STONE_OVERWORLD));
     }
 
     @Override
@@ -102,8 +146,8 @@ public class DragonflyEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    public float getWalkTargetValue(BlockPos blockPos) {
-        return !this.isTame() && this.level().getBiome(blockPos).is(Biomes.RIVER) ? 10.0F : 5.0F;
+    public float getWalkTargetValue(@NotNull BlockPos pos, @NotNull LevelReader level) {
+        return !this.isTame() && level.getBiome(pos).is(Biomes.RIVER) ? 10.0F : 5.0F;
     }
 
     @Override
@@ -131,7 +175,7 @@ public class DragonflyEntity extends TamableAnimal implements GeoEntity {
 
     @Override
     protected PathNavigation createNavigation(Level level) {
-        FlyingPathNavigation flyingPathNavigation = new FlyingPathNavigation(this, level);
+        var flyingPathNavigation = new FlyingPathNavigation(this, level);
         flyingPathNavigation.setCanFloat(true);
         return flyingPathNavigation;
     }
@@ -219,6 +263,11 @@ public class DragonflyEntity extends TamableAnimal implements GeoEntity {
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return cache;
+    }
+
+    @Override
+    public boolean requiresCustomPersistence() {
+        return super.requiresCustomPersistence() || this.isTame();
     }
 
     @Override

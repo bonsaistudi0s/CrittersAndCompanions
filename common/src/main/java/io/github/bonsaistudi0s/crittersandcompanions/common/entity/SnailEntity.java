@@ -25,6 +25,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
@@ -216,7 +217,7 @@ public class SnailEntity extends TamableAnimal implements GeoEntity {
         if (orderedToSit) {
             triggerAnim("controller", "hide");
         } else {
-            setWakingUpTicks(26);
+            setWakingUpTicks(isBaby() ? 5 : 26);
             triggerAnim("controller", "wake_up");
         }
 
@@ -389,6 +390,16 @@ public class SnailEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
+    public float getWalkTargetValue(@NotNull BlockPos pos, @NotNull LevelReader level) {
+        return EntityUtils.getBugWalkTargetValue(pos, level);
+    }
+
+    @Override
+    public boolean requiresCustomPersistence() {
+        return super.requiresCustomPersistence() || this.isTame();
+    }
+
+    @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
         return !isTame() && !hasCustomName();
     }
@@ -412,8 +423,8 @@ public class SnailEntity extends TamableAnimal implements GeoEntity {
     private static class SnailAnimations extends BugAnimations<SnailEntity> {
 
         private static final RawAnimation SIT_ANIM = RawAnimation.begin().thenLoop("sit");
-        private static final RawAnimation HIDE_ANIM = RawAnimation.begin().thenPlay("hide");
-        private static final RawAnimation WAKE_UP_ANIM = RawAnimation.begin().thenPlay("wake_up");
+        private static final RawAnimation HIDE_ANIM = RawAnimation.begin().thenPlayAndHold("hide");
+        private static final RawAnimation WAKE_UP_ANIM = RawAnimation.begin().thenPlayAndHold("wake_up");
 
         public SnailAnimations(Behaviours behaviours) {
             super(behaviours);
@@ -432,10 +443,20 @@ public class SnailEntity extends TamableAnimal implements GeoEntity {
             }
 
             if (state.getAnimatable().isInSittingPose()) {
+                state.getController().transitionLength(0);
                 return SIT_ANIM;
             }
 
             return null;
+        }
+
+        @Override
+        protected int getTransitionTicks(AnimationState<SnailEntity> state, RawAnimation targetAnimation) {
+            if (state.isCurrentAnimation(WAKE_UP_ANIM)) {
+                return 0;
+            }
+
+            return super.getTransitionTicks(state, targetAnimation);
         }
     }
 }

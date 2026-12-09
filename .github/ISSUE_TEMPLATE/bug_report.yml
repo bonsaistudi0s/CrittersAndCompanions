@@ -12,18 +12,6 @@ body:
     validations:
       required: true
 
-  - type: dropdown
-    id: loader
-    attributes:
-      label: Loader
-      multiple: false
-      options:
-        - "neoforge"
-        - "fabric"
-        - "forge"
-    validations:
-      required: true
-
   - type: input
     id: version-version
     attributes:
@@ -32,15 +20,18 @@ body:
       required: true
 
   - type: dropdown
-    id: minecraft-version
+    id: version-loader
     attributes:
-      label: Minecraft Version
+      label: Minecraft Version & Mod Loader
+      description: Only actively maintained versions are listed. Older versions are no longer supported.
       multiple: false
       options:
-        - "1.21"
-        - "1.20"
-        - "1.19"
-        - "1.18"
+        - "1.21.11 (NeoForge)"
+        - "1.21.11 (Fabric)"
+        - "1.21.1 (NeoForge)"
+        - "1.21.1 (Fabric)"
+        - "1.20.1 (Forge)"
+        - "1.20.1 (Fabric)"
     validations:
       required: true
 
