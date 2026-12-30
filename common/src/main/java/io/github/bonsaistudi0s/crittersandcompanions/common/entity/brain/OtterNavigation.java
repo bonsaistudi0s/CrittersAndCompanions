@@ -54,11 +54,25 @@ public class OtterNavigation extends AmphibiousPathNavigation {
 
     @Override
     protected boolean canUpdatePath() {
-        return true;
+        return !this.mob.isPassenger();
+    }
+
+    @Override
+    public void tick() {
+        // A passenger must not keep following a path. While riding fast contraptions the
+        // stale path can point into unloaded chunks, and reading those blocks on the
+        // server thread forces synchronous chunk generation (which can trip the watchdog).
+        if (this.mob.isPassenger()) {
+            this.stop();
+            return;
+        }
+        super.tick();
     }
 
     @Override
     public boolean isStableDestination(BlockPos pos) {
+        if (!this.level.isLoaded(pos)) return false;
+
         if (!this.level.getBlockState(pos).isAir()) {
             return super.isStableDestination(pos);
         }
@@ -77,6 +91,11 @@ public class OtterNavigation extends AmphibiousPathNavigation {
      */
     @Override
     protected void followThePath() {
+        if (this.mob.isPassenger()) {
+            this.stop();
+            return;
+        }
+
         // If there is no path
         if (this.path == null || this.path.isDone()) return;
 
@@ -125,22 +144,24 @@ public class OtterNavigation extends AmphibiousPathNavigation {
             double reach = this.mob.getBbWidth() * 0.5D + 0.6D;
             BlockPos front = BlockPos.containing(this.mob.getX() + dir.x * reach, Math.floor(this.mob.getY()), this.mob.getZ() + dir.z * reach);
 
-            // Real height of the block (solid) in front of the entity
-            VoxelShape shape =  this.level.getBlockState(front).getCollisionShape(this.level, front);
-            double h = shape.isEmpty() ? 0.0D : shape.max(Direction.Axis.Y);
+            if (this.level.isLoaded(front)) {
+                // Real height of the block (solid) in front of the entity
+                VoxelShape shape =  this.level.getBlockState(front).getCollisionShape(this.level, front);
+                double h = shape.isEmpty() ? 0.0D : shape.max(Direction.Axis.Y);
 
-            // How much free space aboce the entity (two blocks max)
-            BlockPos head = front.above();
-            boolean headClear = this.level.getBlockState(head).getCollisionShape(this.level, head).isEmpty();
-            boolean head2Clear = this.level.getBlockState(head.above()).getCollisionShape(this.level, head.above()).isEmpty();
+                // How much free space aboce the entity (two blocks max)
+                BlockPos head = front.above();
+                boolean headClear = this.level.getBlockState(head).getCollisionShape(this.level, head).isEmpty();
+                boolean head2Clear = this.level.getBlockState(head.above()).getCollisionShape(this.level, head.above()).isEmpty();
 
-            // Only jump if the obstacle is "jumpable" and theres space above
-            if (h > 0.01D && h <= 1.2D && headClear && head2Clear) {
-                this.mob.getJumpControl().jump();
-                jumpCooldown = 6;
-            } else {
-                // Fallback for small perpen sidestep, so it goes around the tight corners
-                perpendicularSideS(dir);
+                // Only jump if the obstacle is "jumpable" and theres space above
+                if (h > 0.01D && h <= 1.2D && headClear && head2Clear) {
+                    this.mob.getJumpControl().jump();
+                    jumpCooldown = 6;
+                } else {
+                    // Fallback for small perpen sidestep, so it goes around the tight corners
+                    perpendicularSideS(dir);
+                }
             }
 
         }
@@ -158,13 +179,15 @@ public class OtterNavigation extends AmphibiousPathNavigation {
 
             if (this.mob.onGround() && this.mob.horizontalCollision && jumpCooldown == 0) {
                 BlockPos nose = this.mob.blockPosition().relative(this.mob.getDirection());
-                VoxelShape shape = this.level.getBlockState(nose).getCollisionShape(this.level, nose);
-                double shadeHeight = shape.isEmpty() ? 0.0D : shape.max(Direction.Axis.Y);
-                if (shadeHeight > 0.01D && shadeHeight <= 1.2D
-                        && this.level.getBlockState(nose.above()).getCollisionShape(this.level, nose.above()).isEmpty()
-                        && this.level.getBlockState(nose.above(2)).getCollisionShape(this.level, nose.above(2)).isEmpty()) {
-                    this.mob.getJumpControl().jump();
-                    jumpCooldown = 6;
+                if (this.level.isLoaded(nose)) {
+                    VoxelShape shape = this.level.getBlockState(nose).getCollisionShape(this.level, nose);
+                    double shadeHeight = shape.isEmpty() ? 0.0D : shape.max(Direction.Axis.Y);
+                    if (shadeHeight > 0.01D && shadeHeight <= 1.2D
+                            && this.level.getBlockState(nose.above()).getCollisionShape(this.level, nose.above()).isEmpty()
+                            && this.level.getBlockState(nose.above(2)).getCollisionShape(this.level, nose.above(2)).isEmpty()) {
+                        this.mob.getJumpControl().jump();
+                        jumpCooldown = 6;
+                    }
                 }
 
             }
@@ -320,6 +343,10 @@ public class OtterNavigation extends AmphibiousPathNavigation {
             pos.set(currentX, currentY, currentZ);
             var immutablePos = pos.immutable();
 
+            // Never force-load chunks from a navigation tick; skip shortcuts whose
+            // scan leaves already-loaded terrain.
+            if (!this.level.isLoaded(immutablePos)) return false;
+
             // Caches nodes to avoid recomputing them again
             var isPathfindable = cache.getIfPresent(immutablePos);
             if (isPathfindable == null) {
@@ -361,14 +388,17 @@ public class OtterNavigation extends AmphibiousPathNavigation {
 
     private boolean damp() {
         BlockPos currentPos = this.mob.blockPosition();
+        if (!this.level.isLoaded(currentPos)) return false;
         if (!this.level.getFluidState(currentPos).is(FluidTags.WATER)) return false;
 
         for (Direction dir : new Direction[]{Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST}) {
             for (int i = 1; i <= 2; i++) {
                 BlockPos edge = currentPos.relative(dir, i);
+                if (!this.level.isLoaded(edge)) continue;
                 if (!(this.level.getFluidState(edge).is(FluidTags.WATER) && this.level.getBlockState(edge.above()).isAir() && this.level.getBlockState(edge.above(2)).isAir())) continue;
 
                 BlockPos land = edge.relative(dir);
+                if (!this.level.isLoaded(land)) continue;
                 if (this.level.getBlockState(land).isAir() && this.level.getBlockState(land.below()).isSolid() && this.isStableDestination(land)) {
                     this.moveTo(land.getX() + 0.5D, land.getY(), land.getZ() + 0.5D, Math.max(1.0D, this.speedModifier));
                     return true;
