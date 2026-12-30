@@ -1,5 +1,8 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.CrittersGroundPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -93,6 +96,11 @@ public class RedPandaEntity extends TamableAnimal implements GeoEntity {
         super.defineSynchedData(builder);
         builder.define(SLEEPING, false);
         builder.define(ALERT, false);
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        return new CrittersGroundPathNavigation(this, level);
     }
 
     @Override

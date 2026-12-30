@@ -1,5 +1,8 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.CrittersGroundPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+
 import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.goal.JumpingSpiderLeapGoal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -76,6 +79,11 @@ public class JumpingSpiderEntity extends TamableAnimal implements GeoEntity {
         behaviours.add(new TameableBehaviour(this, TAGS));
         behaviours.add(new VariantBehaviour(this, VARIANT, 8));
         behaviours.add(new BabyHealthPenaltyBehaviour(this));
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        return new CrittersGroundPathNavigation(this, level);
     }
 
     @Override

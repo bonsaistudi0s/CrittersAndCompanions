@@ -19,6 +19,14 @@ dependencies {
 
     // "YACL provides no common artifact. Because Architectury is Loom-based, use the fabric artifact as the common one."
     modCompileOnly "dev.isxander:yet-another-config-lib:${yacl_version}-fabric"
+
+    testImplementation "org.junit.jupiter:junit-jupiter:$junit_version"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher:$junit_platform_version"
+    testImplementation "org.mockito:mockito-core:$mockito_version"
+}
+
+tasks.named("test") {
+    useJUnitPlatform()
 }
 
 processResources {

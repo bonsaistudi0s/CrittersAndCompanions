@@ -1,5 +1,7 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.CrittersWallClimberNavigation;
+
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,7 +22,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
-import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -404,7 +405,7 @@ public class SnailEntity extends TamableAnimal implements GeoEntity {
         return !isTame() && !hasCustomName();
     }
 
-    private static class SnailNavigation extends WallClimberNavigation {
+    private static class SnailNavigation extends CrittersWallClimberNavigation {
 
         public SnailNavigation(SnailEntity mob, Level level) {
             super(mob, level);

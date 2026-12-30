@@ -1,5 +1,8 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.CrittersGroundPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -63,6 +66,11 @@ public class StagBeetleEntity extends TamableAnimal implements GeoEntity {
         behaviours.add(new TameableBehaviour(this, TAGS));
         behaviours.add(new HealthRegenerationBehaviour(this));
         behaviours.add(new BabyHealthPenaltyBehaviour(this));
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        return new CrittersGroundPathNavigation(this, level);
     }
 
     @Override
