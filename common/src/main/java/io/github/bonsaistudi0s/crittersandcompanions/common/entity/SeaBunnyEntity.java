@@ -1,5 +1,7 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.CrittersWallClimberNavigation;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -25,7 +27,6 @@ import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.FollowParentGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
-import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
 import net.minecraft.world.entity.ai.util.GoalUtils;
 import net.minecraft.world.entity.ai.util.RandomPos;
 import net.minecraft.world.entity.animal.Bucketable;
@@ -201,7 +202,7 @@ public class SeaBunnyEntity extends AgeableWaterAnimal implements Bucketable, Ge
 
     @Override
     protected PathNavigation createNavigation(Level level) {
-        return new WallClimberNavigation(this, level);
+        return new CrittersWallClimberNavigation(this, level);
     }
 
     @Override

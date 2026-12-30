@@ -1,5 +1,8 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.CrittersGroundPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -117,6 +120,11 @@ public class FerretEntity extends TamableAnimal implements GeoEntity {
     @Nullable
     public BlockState getDiggingState() {
         return stateToDig;
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        return new CrittersGroundPathNavigation(this, level);
     }
 
     @Override

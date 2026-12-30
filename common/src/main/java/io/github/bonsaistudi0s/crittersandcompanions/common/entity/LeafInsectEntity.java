@@ -1,5 +1,8 @@
 package io.github.bonsaistudi0s.crittersandcompanions.common.entity;
 
+import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.CrittersGroundPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+
 import io.github.bonsaistudi0s.crittersandcompanions.client.util.AnimationUtils;
 import io.github.bonsaistudi0s.crittersandcompanions.common.entity.animation.BugAnimations;
 import io.github.bonsaistudi0s.crittersandcompanions.common.entity.brain.behaviour.BabyHealthPenaltyBehaviour;
@@ -78,6 +81,11 @@ public class LeafInsectEntity extends Animal implements GeoEntity {
         behaviours.add(new VariantBehaviour(this, VARIANT, 3));
         behaviours.add(new DancingBehaviour(this));
         behaviours.add(new BabyHealthPenaltyBehaviour(this));
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        return new CrittersGroundPathNavigation(this, level);
     }
 
     @Override
